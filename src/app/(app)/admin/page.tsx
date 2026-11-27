@@ -12,6 +12,7 @@ const SECTIONS = [
   { href: "/students/import", title: "Öğrenci içe aktarma", description: "Yıllık öğrenci listesini Excel'den yükle." },
   { href: "/admin/catalog", title: "Çevresel katalog", description: "Referans tablosunu yükle ve aktifleştir." },
   { href: "/admin/point-ranges", title: "Puan aralıkları", description: "Ürün tipine göre getirme/alma puanı sınırları." },
+  { href: "/admin/quota-exceptions", title: "Kota istisnaları", description: "Haftalık alma sınırı için tek kullanımlık izin." },
 ];
 
 export default function AdminPage() {

@@ -47,8 +47,10 @@ export async function listStudents(
 }
 
 // The student as seen at an intake or delivery desk: enrolled in the given year, with their class.
-export async function getEnrolledStudent(db: Db, actor: Actor, yearId: string, by: { id?: string; cardCode?: string }) {
+export async function getEnrolledStudent(db: Db, actor: Actor, yearId: string, by: { id?: string; cardCode?: string; schoolNumber?: string }) {
   authorize(actor, { type: "student.view" });
+  // Without a key the query below would return an arbitrary student.
+  if (!by.id && !by.cardCode && !by.schoolNumber) return null;
   const [row] = await db
     .select({
       id: student.id,
@@ -65,6 +67,7 @@ export async function getEnrolledStudent(db: Db, actor: Actor, yearId: string, b
         eq(enrollment.academicYearId, yearId),
         by.id ? eq(student.id, by.id) : undefined,
         by.cardCode ? eq(student.cardCode, by.cardCode) : undefined,
+        by.schoolNumber ? eq(student.schoolNumber, by.schoolNumber) : undefined,
       ),
     );
   return row ?? null;

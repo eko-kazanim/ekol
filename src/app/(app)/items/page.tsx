@@ -15,6 +15,7 @@ import { can } from "@/lib/policy";
 import { cn } from "@/lib/utils";
 import { productCategory, type ProductCategory } from "@/modules/catalog/schema";
 import { CATEGORY_LABELS } from "@/modules/catalog/service";
+import { listRecipients } from "@/modules/items/delivery";
 import { listItems, STATUS_LABELS } from "@/modules/items/service";
 import { markPrintedAction } from "./actions";
 import { DropButton } from "./drop-button";
@@ -59,6 +60,11 @@ async function ItemsContent({ searchParams }: { searchParams: PageProps<"/items"
     q,
   });
   const ids = items.map((i) => i.id).join(",");
+  const recipients = await listRecipients(
+    db,
+    me,
+    items.filter((i) => i.status === "DELIVERED").map((i) => i.id),
+  );
 
   return (
     <>
@@ -146,6 +152,11 @@ async function ItemsContent({ searchParams }: { searchParams: PageProps<"/items"
                         <Badge variant="outline" className="ml-1">
                           Etiket bekliyor
                         </Badge>
+                      )}
+                      {recipients.has(i.id) && (
+                        <div className="mt-1 text-xs text-muted-foreground">
+                          → {recipients.get(i.id)!.name}, {dateFormat.format(recipients.get(i.id)!.at)}
+                        </div>
                       )}
                     </TableCell>
                     <TableCell className="text-xs">{dateFormat.format(i.createdAt)}</TableCell>

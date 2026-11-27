@@ -15,6 +15,8 @@ export type Action =
   | { type: "catalog.manage" }
   // Item intake, delivery and inventory; parents and teachers share these rights (FA §3.1).
   | { type: "item.work" }
+  // FR-DL-05: single-use exception to a weekly take quota.
+  | { type: "quota.exception" }
   | { type: "bonus.view" }
   | { type: "report.view" };
 
@@ -29,6 +31,7 @@ export function can(actor: Actor, action: Action): boolean {
     case "year.manage":
     case "student.import":
     case "catalog.manage":
+    case "quota.exception":
       return ADMINS.includes(actor.role);
     case "user.invite":
       return actor.role === "SYSTEM_ADMIN" || (actor.role === "SCHOOL_ADMIN" && action.role !== "SYSTEM_ADMIN");

@@ -48,7 +48,7 @@ The MVP follows the four-week plan in the Functional Analysis (FA v2.0).
 | Inventory, pending labels, dropping an item with a reason | ✅ Done |
 | Camera scanning: student cards, book barcodes (ISBN), item labels | ✅ Done |
 | Optional item photo with EXIF stripped | ✅ Done |
-| Item delivery, weekly take quota, "bringer cannot take own item" | ⏳ Week 3 |
+| Item delivery, weekly take quota, "bringer cannot take own item", quota exceptions | ✅ Done |
 | Bonus points with approval, goals, rankings, public screen, reports | ⏳ Week 3 |
 | Corrections, password reset, backups, hardening, deployment | ⏳ Week 4 |
 
@@ -181,6 +181,14 @@ find the environmental reference (scan the book barcode for ISBN) → points →
 **Kaydet**. The student stays selected for the next item. Open the label PDF from the success message
 or later from **Ürünler → Etiket bekleyenler**, print, then mark them as printed.
 
+### 8. Hand an item to a student
+
+**Ürün Teslimi** → scan the item label → scan the receiving student's card → check the summary →
+**Teslim et**. The desk refuses when the item is no longer in the centre, when the student brought
+that item themselves, or when the student's weekly take quota for the category is full
+(default 3 per category, week starts Monday 00:00 Turkey time). A manager can then allow one more,
+either at the desk with a reason or ahead of time in **Yönetim → Kota istisnaları**.
+
 ---
 
 ## Roles
@@ -191,7 +199,7 @@ lives in one place: [`src/lib/policy/index.ts`](src/lib/policy/index.ts).
 | Role | Can do |
 |---|---|
 | Sistem yöneticisi (`SYSTEM_ADMIN`) | Everything, including inviting other system administrators |
-| Okul yöneticisi (`SCHOOL_ADMIN`) | Users and invitations (except system admins), years, imports, catalog, point ranges, item work |
+| Okul yöneticisi (`SCHOOL_ADMIN`) | Users and invitations (except system admins), years, imports, catalog, point ranges, quota exceptions, item work |
 | OAB yöneticisi (`OAB_ADMIN`) | Item work, bonus, reports |
 | Öğretmen (`TEACHER`) | Item work for all students, bonus proposals for own class, reports |
 | Veli – görevli (`PARENT`) | Item intake, labels, inventory, delivery |

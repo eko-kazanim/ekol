@@ -85,3 +85,30 @@ export const itemEvent = pgTable(
   },
   (t) => [index().on(t.studentId, t.type, t.category, t.at), index().on(t.itemId)],
 );
+
+// FR-DL-05: a manager's single-use permission to exceed one weekly take quota, with a reason.
+export const quotaException = pgTable(
+  "quota_exception",
+  {
+    id: uuid().primaryKey().default(sql`uuidv7()`),
+    studentId: uuid()
+      .notNull()
+      .references(() => student.id),
+    academicYearId: uuid()
+      .notNull()
+      .references(() => academicYear.id),
+    category: productCategory().notNull(),
+    reason: text().notNull(),
+    grantedBy: text()
+      .notNull()
+      .references(() => user.id),
+    createdAt: timestamp(tz).notNull().defaultNow(),
+    usedAt: timestamp(tz),
+    usedForItemId: uuid().references(() => productItem.id),
+  },
+  (t) => [
+    index("quota_exception_unused")
+      .on(t.studentId, t.category)
+      .where(sql`${t.usedAt} IS NULL`),
+  ],
+);

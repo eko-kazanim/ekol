@@ -64,6 +64,13 @@
       "when": 1795775780774,
       "tag": "0008_item_photo",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795779072179,
+      "tag": "0009_quota_exception",
+      "breakpoints": true
     }
   ]
 }
