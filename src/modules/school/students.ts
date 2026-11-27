@@ -1,0 +1,47 @@
+import { and, asc, eq, ilike, or } from "drizzle-orm";
+import type { Db } from "@/lib/db";
+import { authorize, type Actor } from "@/lib/policy";
+import { foldTurkish } from "@/lib/search";
+import { classroom, enrollment, student } from "./schema";
+
+export async function listClassrooms(db: Db, actor: Actor, yearId: string) {
+  authorize(actor, { type: "student.view" });
+  return db
+    .select({ id: classroom.id, code: classroom.code, teacherName: classroom.teacherName })
+    .from(classroom)
+    .where(eq(classroom.academicYearId, yearId))
+    .orderBy(asc(classroom.code));
+}
+
+const LIST_LIMIT = 200;
+
+// Search by school number or name, Turkish-letter insensitive (AD-17).
+export async function listStudents(
+  db: Db,
+  actor: Actor,
+  filter: { yearId: string; classroomId?: string; q?: string },
+) {
+  authorize(actor, { type: "student.view" });
+  const q = filter.q?.trim();
+  return db
+    .select({
+      id: student.id,
+      schoolNumber: student.schoolNumber,
+      firstName: student.firstName,
+      lastName: student.lastName,
+      cardCode: student.cardCode,
+      classCode: classroom.code,
+    })
+    .from(enrollment)
+    .innerJoin(student, eq(student.id, enrollment.studentId))
+    .innerJoin(classroom, eq(classroom.id, enrollment.classroomId))
+    .where(
+      and(
+        eq(enrollment.academicYearId, filter.yearId),
+        filter.classroomId ? eq(enrollment.classroomId, filter.classroomId) : undefined,
+        q ? or(eq(student.schoolNumber, q), ilike(student.searchName, `%${foldTurkish(q)}%`)) : undefined,
+      ),
+    )
+    .orderBy(asc(classroom.code), asc(student.lastName), asc(student.firstName))
+    .limit(LIST_LIMIT);
+}

@@ -1,5 +1,5 @@
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
-import { pool } from "@/lib/db";
+import { pool, type Db } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
 
 export type TestDb = NodePgDatabase<typeof schema>;
@@ -27,4 +27,10 @@ export async function seedYear(db: TestDb) {
     .values({ academicYearId: year.id, code: "2-A", teacherName: "Ayşe Öğretmen" })
     .returning();
   return { school: s, year, classroom: cls };
+}
+
+export async function insertActor(db: Db, role: schema.UserRole) {
+  const id = crypto.randomUUID();
+  await db.insert(schema.user).values({ id, name: role, email: `${id}@test.local`, role });
+  return { id, role };
 }

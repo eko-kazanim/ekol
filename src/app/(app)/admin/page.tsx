@@ -1,0 +1,42 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { PageShell } from "@/components/page-shell";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { requireUser } from "@/lib/auth/session";
+import { can } from "@/lib/policy";
+
+const SECTIONS = [
+  { href: "/admin/users", title: "Kullanıcılar ve davetler", description: "Davet gönder, hesapları yönet." },
+  { href: "/admin/years", title: "Eğitim yılları", description: "Yeni eğitim yılını aç." },
+  { href: "/students/import", title: "Öğrenci içe aktarma", description: "Yıllık öğrenci listesini Excel'den yükle." },
+];
+
+export default function AdminPage() {
+  return (
+    <PageShell title="Yönetim">
+      <Suspense fallback={<p>Yükleniyor…</p>}>
+        <AdminContent />
+      </Suspense>
+    </PageShell>
+  );
+}
+
+async function AdminContent() {
+  const me = await requireUser();
+  if (!can(me, { type: "user.manage" })) notFound();
+  return (
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {SECTIONS.map((s) => (
+        <Link key={s.href} href={s.href}>
+          <Card className="h-full transition-colors hover:bg-muted/50">
+            <CardHeader>
+              <CardTitle>{s.title}</CardTitle>
+              <CardDescription>{s.description}</CardDescription>
+            </CardHeader>
+          </Card>
+        </Link>
+      ))}
+    </div>
+  );
+}

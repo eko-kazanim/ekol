@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { index, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { user } from "../auth/schema";
 
 // Append-only: the reject_mutation trigger blocks UPDATE, DELETE and TRUNCATE.
 export const auditLog = pgTable(
@@ -7,8 +8,8 @@ export const auditLog = pgTable(
   {
     id: uuid().primaryKey().default(sql`uuidv7()`),
     at: timestamp({ withTimezone: true }).notNull().defaultNow(),
-    // FK to the auth user table is added once Better Auth tables exist.
-    actorUserId: text(),
+    // Null only for system actions (scheduled jobs, first-admin script).
+    actorUserId: text().references(() => user.id),
     action: text().notNull(),
     entityType: text().notNull(),
     entityId: text().notNull(),

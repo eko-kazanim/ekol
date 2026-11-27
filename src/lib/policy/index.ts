@@ -1,0 +1,46 @@
+import type { UserRole } from "../auth/schema";
+import { ForbiddenError } from "../errors";
+
+// The only place that decides who may do what (AD-06, AGENTS.md rule 4).
+export type Actor = { id: string; role: UserRole };
+
+export type Action =
+  | { type: "user.manage" }
+  | { type: "user.invite"; role: UserRole }
+  | { type: "user.disable"; targetRole: UserRole }
+  | { type: "year.manage" }
+  | { type: "student.view" }
+  | { type: "student.import" }
+  // Item intake, delivery and inventory; parents and teachers share these rights (FA §3.1).
+  | { type: "item.work" }
+  | { type: "bonus.view" }
+  | { type: "report.view" };
+
+const ADMINS: UserRole[] = ["SYSTEM_ADMIN", "SCHOOL_ADMIN"];
+const ALL_STAFF: UserRole[] = ["SYSTEM_ADMIN", "SCHOOL_ADMIN", "OAB_ADMIN", "TEACHER", "PARENT"];
+const BONUS_ROLES: UserRole[] = ["SCHOOL_ADMIN", "OAB_ADMIN", "TEACHER"];
+const REPORT_ROLES: UserRole[] = ["SYSTEM_ADMIN", "SCHOOL_ADMIN", "OAB_ADMIN", "TEACHER"];
+
+export function can(actor: Actor, action: Action): boolean {
+  switch (action.type) {
+    case "user.manage":
+    case "year.manage":
+    case "student.import":
+      return ADMINS.includes(actor.role);
+    case "user.invite":
+      return actor.role === "SYSTEM_ADMIN" || (actor.role === "SCHOOL_ADMIN" && action.role !== "SYSTEM_ADMIN");
+    case "user.disable":
+      return actor.role === "SYSTEM_ADMIN" || (actor.role === "SCHOOL_ADMIN" && action.targetRole !== "SYSTEM_ADMIN");
+    case "student.view":
+    case "item.work":
+      return ALL_STAFF.includes(actor.role);
+    case "bonus.view":
+      return BONUS_ROLES.includes(actor.role);
+    case "report.view":
+      return REPORT_ROLES.includes(actor.role);
+  }
+}
+
+export function authorize(actor: Actor, action: Action): void {
+  if (!can(actor, action)) throw new ForbiddenError();
+}

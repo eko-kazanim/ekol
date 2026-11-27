@@ -7,9 +7,12 @@ import {
   pgTable,
   text,
   timestamp,
+  jsonb,
   unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { user } from "../../lib/auth/schema";
 
 const id = () => uuid().primaryKey().default(sql`uuidv7()`);
 const createdAt = () => timestamp({ withTimezone: true }).notNull().defaultNow();
@@ -33,7 +36,13 @@ export const academicYear = pgTable(
     status: academicYearStatus().notNull().default("OPEN"),
     createdAt: createdAt(),
   },
-  (t) => [unique().on(t.schoolId, t.name)],
+  (t) => [
+    unique().on(t.schoolId, t.name),
+    // All daily work is written to the single open year.
+    uniqueIndex("academic_year_one_open_per_school")
+      .on(t.schoolId)
+      .where(sql`${t.status} = 'OPEN'`),
+  ],
 );
 
 export const classroom = pgTable(
@@ -43,8 +52,9 @@ export const classroom = pgTable(
     academicYearId: uuid().notNull().references(() => academicYear.id),
     code: text().notNull(),
     teacherName: text().notNull(),
-    // Filled when the teacher's account exists; the Excel import may arrive before invitations.
-    teacherUserId: text(),
+    // Linked by hand in class management: the Excel import may arrive before invitations,
+    // and matching accounts by name is unreliable.
+    teacherUserId: text().references(() => user.id),
     createdAt: createdAt(),
   },
   (t) => [
@@ -97,3 +107,23 @@ export const enrollment = pgTable(
     index().on(t.classroomId),
   ],
 );
+
+export const importBatchStatus = pgEnum("import_batch_status", ["PENDING", "APPLIED", "DISCARDED"]);
+
+// Holds a validated Excel upload between preview and confirmation (AD-15),
+// so a bad file never touches live data.
+export const importBatch = pgTable("import_batch", {
+  id: id(),
+  academicYearId: uuid()
+    .notNull()
+    .references(() => academicYear.id),
+  fileName: text().notNull(),
+  rows: jsonb().notNull(),
+  errors: jsonb().notNull(),
+  status: importBatchStatus().notNull().default("PENDING"),
+  uploadedBy: text()
+    .notNull()
+    .references(() => user.id),
+  createdAt: createdAt(),
+  appliedAt: timestamp({ withTimezone: true }),
+});
