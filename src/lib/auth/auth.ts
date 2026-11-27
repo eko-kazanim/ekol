@@ -9,6 +9,9 @@ import * as schema from "../db/schema";
 // Roles and permissions are decided in src/lib/policy (AD-06), not here.
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
+  // Extra origins allowed to sign in besides BETTER_AUTH_URL, e.g. a phone testing the dev server
+  // over the LAN (https://192.168.x.x:3000). Leave empty in production.
+  trustedOrigins: process.env.TRUSTED_ORIGINS?.split(",").filter(Boolean) ?? [],
   emailAndPassword: {
     enabled: true,
     // Accounts are opened only through invitations (FR-AC-01, BR-018).

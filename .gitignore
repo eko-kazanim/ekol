@@ -43,3 +43,9 @@ next-env.d.ts
 
 # sample import files for manual testing
 /ornek-excel/
+
+# copied from node_modules on install (scripts/copy-zxing-wasm.mjs)
+/public/zxing/
+
+# uploaded files (STORAGE_DIR)
+/storage/

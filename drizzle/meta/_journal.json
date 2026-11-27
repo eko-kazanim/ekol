@@ -57,6 +57,13 @@
       "when": 1795772885115,
       "tag": "0007_ledger_guards_and_defaults",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795775780774,
+      "tag": "0008_item_photo",
+      "breakpoints": true
     }
   ]
 }

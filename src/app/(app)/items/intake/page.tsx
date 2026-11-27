@@ -8,7 +8,8 @@ import { Input } from "@/components/ui/input";
 import { requireUser, type CurrentUser } from "@/lib/auth/session";
 import { parseCode } from "@/lib/codes";
 import { db } from "@/lib/db";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { ScanToQuery } from "@/components/scanner/scan-to-query";
 import { can } from "@/lib/policy";
 import { CATEGORY_LABELS } from "@/modules/catalog/service";
 import { listItems, weeklyBringStatus } from "@/modules/items/service";
@@ -43,11 +44,13 @@ async function IntakeContent({ searchParams }: { searchParams: PageProps<"/items
   return <StudentPicker me={me} yearId={year.id} q={one(params.q)} />;
 }
 
-// FR-IT-02 step 1: card code (typed until camera scanning lands), name or school number.
+// FR-IT-02 step 1 / FR-AY-08: scan or type the card code; name or school number as the fallback.
 async function StudentPicker({ me, yearId, q }: { me: CurrentUser; yearId: string; q?: string }) {
   const code = q ? parseCode(q, "O") : null;
   const byCard = code ? await getEnrolledStudent(db, me, yearId, { cardCode: code }) : null;
-  const results = byCard ? [byCard] : q ? await listStudents(db, me, { yearId, q }) : [];
+  // A card identifies exactly one student, so skip the result list.
+  if (byCard) redirect(`/items/intake?student=${byCard.id}`);
+  const results = q ? await listStudents(db, me, { yearId, q }) : [];
 
   return (
     <Card>
@@ -55,11 +58,18 @@ async function StudentPicker({ me, yearId, q }: { me: CurrentUser; yearId: strin
         <CardTitle>Öğrenciyi seçin</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
-        <form className="flex gap-2">
-          <Input name="q" defaultValue={q} placeholder="Kart kodu, ad soyad veya okul no" autoFocus />
-          <Button type="submit">Bul</Button>
-        </form>
-        {q && results.length === 0 && <p className="text-sm text-muted-foreground">Öğrenci bulunamadı.</p>}
+        <div className="flex flex-wrap gap-2">
+          <ScanToQuery formats={["qr_code"]} />
+          <form className="flex flex-1 gap-2">
+            <Input name="q" defaultValue={q} placeholder="Kart kodu, ad soyad veya okul no" />
+            <Button type="submit">Bul</Button>
+          </form>
+        </div>
+        {q && results.length === 0 && (
+          <p className="text-sm text-muted-foreground">
+            {parseCode(q, "U") ? "Bu bir ürün etiketi; öğrenci kartını okutun." : "Öğrenci bulunamadı."}
+          </p>
+        )}
         <ul className="flex flex-col gap-1">
           {results.map((s) => (
             <li key={s.id}>

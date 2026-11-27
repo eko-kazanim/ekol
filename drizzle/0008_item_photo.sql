@@ -1,0 +1,1 @@
+ALTER TABLE "product_item" ADD COLUMN "photo_key" text;

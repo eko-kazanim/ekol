@@ -35,6 +35,8 @@ export type NewItem = {
   takePoints: number;
   // Set only when staff corrected the reference's values for this one item (FR-EC-04).
   eco?: EcoValues;
+  // Already processed and stored by the caller (see photo.ts and lib/storage).
+  photoKey?: string;
 };
 
 /** Monday 00:00 Europe/Istanbul of the week containing `now` (BR-011), computed in SQL. */
@@ -137,6 +139,7 @@ export async function registerItem(db: Db, actor: Actor, input: NewItem, now = n
         catalogVersionId: catalog.id,
         ...eco,
         ecoEdited: Boolean(input.eco),
+        photoKey: input.photoKey ?? null,
         bringPoints: input.bringPoints,
         takePoints: input.takePoints,
         pointRange: { bringMin: range.bringMin, bringMax: range.bringMax, takeMin: range.takeMin, takeMax: range.takeMax },
@@ -247,4 +250,19 @@ export async function weeklyBringStatus(db: Db, actor: Actor, studentId: string,
     quota: s.weeklyBringQuota,
     used: counts.find((c) => c.category === s.category)?.n ?? 0,
   }));
+}
+
+/** FR-PR-04: one optional photo per item; a new one replaces the old. Returns the replaced key. */
+export async function setItemPhoto(db: Db, actor: Actor, itemId: string, photoKey: string) {
+  authorize(actor, { type: "item.work" });
+  const [item] = await db.select({ photoKey: productItem.photoKey }).from(productItem).where(eq(productItem.id, itemId));
+  if (!item) throw new DomainError("Ürün bulunamadı.");
+  await db.update(productItem).set({ photoKey }).where(eq(productItem.id, itemId));
+  return item.photoKey;
+}
+
+export async function getItemPhotoKey(db: Db, actor: Actor, itemId: string) {
+  authorize(actor, { type: "item.work" });
+  const [item] = await db.select({ photoKey: productItem.photoKey }).from(productItem).where(eq(productItem.id, itemId));
+  return item?.photoKey ?? null;
 }

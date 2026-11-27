@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PageShell } from "@/components/page-shell";
 import { RowAction } from "@/components/row-action";
+import { ScanToQuery } from "@/components/scanner/scan-to-query";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -17,6 +18,7 @@ import { CATEGORY_LABELS } from "@/modules/catalog/service";
 import { listItems, STATUS_LABELS } from "@/modules/items/service";
 import { markPrintedAction } from "./actions";
 import { DropButton } from "./drop-button";
+import { PhotoButton } from "./photo-button";
 
 const VIEWS = {
   center: { label: "Merkezdekiler" },
@@ -91,6 +93,8 @@ async function ItemsContent({ searchParams }: { searchParams: PageProps<"/items"
         <Button type="submit" variant="outline">
           Ara
         </Button>
+        {/* A scanned label may belong to a delivered or dropped item, so search all statuses. */}
+        <ScanToQuery formats={["qr_code"]} extra={{ view: "all" }} />
       </form>
 
       {view === "pending" && items.length > 0 && (
@@ -145,7 +149,8 @@ async function ItemsContent({ searchParams }: { searchParams: PageProps<"/items"
                       )}
                     </TableCell>
                     <TableCell className="text-xs">{dateFormat.format(i.createdAt)}</TableCell>
-                    <TableCell className="flex justify-end gap-2">
+                    <TableCell className="flex items-start justify-end gap-2">
+                      <PhotoButton id={i.id} hasPhoto={Boolean(i.photoKey)} />
                       <a href={`/items/labels/pdf?ids=${i.id}`} target="_blank" rel="noreferrer" className="text-sm underline">
                         Etiket
                       </a>

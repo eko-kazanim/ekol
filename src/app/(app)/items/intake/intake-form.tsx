@@ -1,11 +1,14 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { FormMessage } from "@/components/form-message";
+import { ScanButton } from "@/components/scanner/scan-button";
+import { shrinkPhoto } from "@/components/shrink-photo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useIdempotentAction } from "@/components/use-idempotent-action";
+import { isbnFromEan } from "@/lib/isbn";
 import type { ProductCategory } from "@/modules/catalog/schema";
 import { registerItemAction, searchReferencesAction, type ReferenceMatch } from "./actions";
 
@@ -83,26 +86,39 @@ function ItemFields({ studentId, onSaved }: { studentId: string; onSaved: (item:
   const [selected, setSelected] = useState<ReferenceMatch | null>(null);
   const [editEco, setEditEco] = useState(false);
   const [searching, startSearch] = useTransition();
+  const form = useRef<HTMLFormElement>(null);
 
   const [state, formAction, pending] = useIdempotentAction(async (prev, formData) => {
+    const photo = formData.get("photo");
+    if (photo instanceof File && photo.size > 0) formData.set("photo", await shrinkPhoto(photo));
     const result = await registerItemAction(prev, formData);
     if (result.ok && result.itemId && result.code) onSaved({ itemId: result.itemId, code: result.code });
     return result;
   });
 
-  function search() {
+  function search(q = query) {
     startSearch(async () => {
-      const result = await searchReferencesAction(category, query);
+      const result = await searchReferencesAction(category, q);
       setSearchError(result.error ?? null);
       setMatches(result.matches);
       setSelected(null);
     });
   }
 
+  // A scanned book barcode fills the ISBN field and runs the reference search (FR-EC-03).
+  function onBookBarcode(text: string) {
+    const isbn = isbnFromEan(text);
+    if (!isbn) return setSearchError("Okutulan barkod bir kitap ISBN'i değil.");
+    const field = form.current?.elements.namedItem("attr_isbn");
+    if (field instanceof HTMLInputElement) field.value = isbn;
+    setQuery(isbn);
+    search(isbn);
+  }
+
   const hasRange = selected?.bringMin != null;
 
   return (
-    <form action={formAction} className="flex flex-col gap-5">
+    <form ref={form} action={formAction} className="flex flex-col gap-5">
       <input type="hidden" name="studentId" value={studentId} />
       <input type="hidden" name="category" value={category} />
       {selected && <input type="hidden" name="referenceId" value={selected.id} />}
@@ -146,6 +162,11 @@ function ItemFields({ studentId, onSaved }: { studentId: string; onSaved: (item:
             )}
           </div>
         ))}
+        {category === "book" && (
+          <div className="sm:col-span-2">
+            <ScanButton formats={["ean_13"]} onDetect={onBookBarcode} label="Kitap barkodunu okut" title="Arka kapaktaki barkodu gösterin" />
+          </div>
+        )}
       </div>
 
       <div className="flex flex-col gap-2">
@@ -163,7 +184,7 @@ function ItemFields({ studentId, onSaved }: { studentId: string; onSaved: (item:
             }}
             placeholder={category === "book" ? "ISBN veya kitap adı" : "Ürün tipi, örn. tişört"}
           />
-          <Button type="button" variant="outline" onClick={search} disabled={searching}>
+          <Button type="button" variant="outline" onClick={() => search()} disabled={searching}>
             Ara
           </Button>
         </div>
@@ -248,6 +269,13 @@ function ItemFields({ studentId, onSaved }: { studentId: string; onSaved: (item:
           )}
         </div>
       )}
+
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="photo">Fotoğraf (isteğe bağlı)</Label>
+        {/* capture opens the back camera directly on phones. */}
+        <Input id="photo" name="photo" type="file" accept="image/*" capture="environment" />
+        <p className="text-xs text-muted-foreground">Yalnız ürünü çekin; fotoğrafta öğrenci görünmemeli.</p>
+      </div>
 
       <FormMessage state={state.ok ? {} : state} />
       <Button type="submit" size="lg" disabled={pending || !hasRange} className="self-start">
