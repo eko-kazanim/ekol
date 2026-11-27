@@ -43,6 +43,20 @@
       "when": 1795771193478,
       "tag": "0005_seed_school",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795772884403,
+      "tag": "0006_catalog_items_ledgers",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795772885115,
+      "tag": "0007_ledger_guards_and_defaults",
+      "breakpoints": true
     }
   ]
 }

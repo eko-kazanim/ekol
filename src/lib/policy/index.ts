@@ -11,6 +11,8 @@ export type Action =
   | { type: "year.manage" }
   | { type: "student.view" }
   | { type: "student.import" }
+  // Environmental catalog uploads and per-product-type point ranges.
+  | { type: "catalog.manage" }
   // Item intake, delivery and inventory; parents and teachers share these rights (FA §3.1).
   | { type: "item.work" }
   | { type: "bonus.view" }
@@ -26,6 +28,7 @@ export function can(actor: Actor, action: Action): boolean {
     case "user.manage":
     case "year.manage":
     case "student.import":
+    case "catalog.manage":
       return ADMINS.includes(actor.role);
     case "user.invite":
       return actor.role === "SYSTEM_ADMIN" || (actor.role === "SCHOOL_ADMIN" && action.role !== "SYSTEM_ADMIN");

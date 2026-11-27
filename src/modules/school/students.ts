@@ -45,3 +45,27 @@ export async function listStudents(
     .orderBy(asc(classroom.code), asc(student.lastName), asc(student.firstName))
     .limit(LIST_LIMIT);
 }
+
+// The student as seen at an intake or delivery desk: enrolled in the given year, with their class.
+export async function getEnrolledStudent(db: Db, actor: Actor, yearId: string, by: { id?: string; cardCode?: string }) {
+  authorize(actor, { type: "student.view" });
+  const [row] = await db
+    .select({
+      id: student.id,
+      schoolNumber: student.schoolNumber,
+      firstName: student.firstName,
+      lastName: student.lastName,
+      classCode: classroom.code,
+    })
+    .from(enrollment)
+    .innerJoin(student, eq(student.id, enrollment.studentId))
+    .innerJoin(classroom, eq(classroom.id, enrollment.classroomId))
+    .where(
+      and(
+        eq(enrollment.academicYearId, yearId),
+        by.id ? eq(student.id, by.id) : undefined,
+        by.cardCode ? eq(student.cardCode, by.cardCode) : undefined,
+      ),
+    );
+  return row ?? null;
+}

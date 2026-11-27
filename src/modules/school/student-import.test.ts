@@ -1,10 +1,10 @@
 import ExcelJS from "exceljs";
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { parseCode } from "@/lib/codes";
 import { db } from "@/lib/db";
-import { insertActor } from "@/test/db";
-import { academicYear, enrollment, student } from "./schema";
+import { freshOpenYear, insertActor } from "@/test/db";
+import { enrollment, student } from "./schema";
 import {
   applyImportBatch,
   createImportBatch,
@@ -12,7 +12,7 @@ import {
   parseStudentWorkbook,
   previewImportBatch,
 } from "./student-import";
-import { createYear, getSchool } from "./years";
+import { createYear } from "./years";
 
 async function workbook(rows: (string | number)[][], header: readonly string[] = IMPORT_COLUMNS) {
   const wb = new ExcelJS.Workbook();
@@ -22,17 +22,6 @@ async function workbook(rows: (string | number)[][], header: readonly string[] =
   return (await wb.xlsx.writeBuffer()) as ArrayBuffer;
 }
 
-// Each test gets its own open year in the seeded school; earlier ones are closed directly.
-async function freshYear(name: string) {
-  const s = await getSchool(db);
-  await db
-    .update(academicYear)
-    .set({ status: "CLOSED" })
-    .where(and(eq(academicYear.schoolId, s.id), eq(academicYear.status, "OPEN")));
-  const admin = await insertActor(db, "SCHOOL_ADMIN");
-  const year = await createYear(db, admin, { name, startsOn: "2026-09-01", endsOn: "2027-06-30" });
-  return { admin, year };
-}
 
 let seq = 0;
 const uniqueYear = () => `T${Date.now()}-${++seq}`;
@@ -80,7 +69,7 @@ describe("FR-AY-03 sheet validation", () => {
 
 describe("AC-01 yearly import", () => {
   test("creates students, classes and enrollments; inactive rows are not enrolled", async () => {
-    const { admin, year } = await freshYear(uniqueYear());
+    const { admin, year } = await freshOpenYear(db);
     const [a, b, c] = [num(), num(), num()];
     const data = await workbook([
       [a, "Ali", "Kaya", "2-A", "Ayşe Demir", ""],
@@ -101,12 +90,12 @@ describe("AC-01 yearly import", () => {
 
   test("FR-AY-04 next year's import matches the same student and keeps the card code", async () => {
     const n = num();
-    const first = await freshYear(uniqueYear());
+    const first = await freshOpenYear(db);
     const b1 = await createImportBatch(db, first.admin, "y1.xlsx", await workbook([[n, "Ali", "Kaya", "2-A", "A", ""]]));
     await applyImportBatch(db, first.admin, b1);
     const [before] = await db.select().from(student).where(eq(student.schoolNumber, n));
 
-    const second = await freshYear(uniqueYear());
+    const second = await freshOpenYear(db);
     const b2 = await createImportBatch(db, second.admin, "y2.xlsx", await workbook([[n, "Ali", "Kaya", "3-A", "B", ""]]));
     expect((await previewImportBatch(db, second.admin, b2)).summary.matched).toBe(1);
     await applyImportBatch(db, second.admin, b2);
@@ -117,7 +106,7 @@ describe("AC-01 yearly import", () => {
   });
 
   test("a sheet with errors cannot be applied", async () => {
-    const { admin } = await freshYear(uniqueYear());
+    const { admin } = await freshOpenYear(db);
     const n = num();
     const data = await workbook([
       [n, "Ali", "Kaya", "2-A", "A", ""],
@@ -128,7 +117,7 @@ describe("AC-01 yearly import", () => {
   });
 
   test("a year that already has students cannot be imported again", async () => {
-    const { admin } = await freshYear(uniqueYear());
+    const { admin } = await freshOpenYear(db);
     const b1 = await createImportBatch(db, admin, "a.xlsx", await workbook([[num(), "Ali", "Kaya", "2-A", "A", ""]]));
     await applyImportBatch(db, admin, b1);
     await expect(
@@ -137,14 +126,14 @@ describe("AC-01 yearly import", () => {
   });
 
   test("a parent cannot import", async () => {
-    await freshYear(uniqueYear());
+    await freshOpenYear(db);
     const parent = await insertActor(db, "PARENT");
     await expect(createImportBatch(db, parent, "x.xlsx", await workbook([]))).rejects.toThrow(/yetkiniz yok/);
   });
 });
 
 test("FR-AY-01 a second open year is rejected", async () => {
-  const { admin } = await freshYear(uniqueYear());
+  const { admin } = await freshOpenYear(db);
   await expect(
     createYear(db, admin, { name: uniqueYear(), startsOn: "2027-09-01", endsOn: "2028-06-30" }),
   ).rejects.toThrow(/Açık bir eğitim yılı/);

@@ -1,6 +1,8 @@
+import { and, eq } from "drizzle-orm";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { pool, type Db } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
+import { createYear, getSchool } from "@/modules/school/years";
 
 export type TestDb = NodePgDatabase<typeof schema>;
 
@@ -33,4 +35,22 @@ export async function insertActor(db: Db, role: schema.UserRole) {
   const id = crypto.randomUUID();
   await db.insert(schema.user).values({ id, name: role, email: `${id}@test.local`, role });
   return { id, role };
+}
+
+let yearSeq = 0;
+
+// Gives a test its own open year in the seeded school; any earlier open year is closed directly.
+export async function freshOpenYear(db: Db) {
+  const s = await getSchool(db);
+  await db
+    .update(schema.academicYear)
+    .set({ status: "CLOSED" })
+    .where(and(eq(schema.academicYear.schoolId, s.id), eq(schema.academicYear.status, "OPEN")));
+  const admin = await insertActor(db, "SCHOOL_ADMIN");
+  const year = await createYear(db, admin, {
+    name: `T${Date.now()}-${++yearSeq}`,
+    startsOn: "2026-09-01",
+    endsOn: "2027-06-30",
+  });
+  return { admin, year, school: s };
 }
