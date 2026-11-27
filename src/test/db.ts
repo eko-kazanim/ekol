@@ -1,0 +1,30 @@
+import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
+import { pool } from "@/lib/db";
+import * as schema from "@/lib/db/schema";
+
+export type TestDb = NodePgDatabase<typeof schema>;
+
+// Runs fn inside a transaction that is always rolled back, so tests share the dev database without leaving data.
+export async function withRollback(fn: (db: TestDb) => Promise<void>) {
+  const client = await pool.connect();
+  try {
+    await client.query("begin");
+    await fn(drizzle(client, { schema, casing: "snake_case" }));
+  } finally {
+    await client.query("rollback");
+    client.release();
+  }
+}
+
+export async function seedYear(db: TestDb) {
+  const [s] = await db.insert(schema.school).values({ name: "Test School" }).returning();
+  const [year] = await db
+    .insert(schema.academicYear)
+    .values({ schoolId: s.id, name: "2026-2027", startsOn: "2026-09-01", endsOn: "2027-06-30" })
+    .returning();
+  const [cls] = await db
+    .insert(schema.classroom)
+    .values({ academicYearId: year.id, code: "2-A", teacherName: "Ayşe Öğretmen" })
+    .returning();
+  return { school: s, year, classroom: cls };
+}
