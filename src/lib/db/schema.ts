@@ -2,6 +2,7 @@
 export * from "../auth/schema";
 export * from "../audit/schema";
 export * from "../idempotency/schema";
+export * from "../../modules/bonus/schema";
 export * from "../../modules/catalog/schema";
 export * from "../../modules/identity/schema";
 export * from "../../modules/items/schema";

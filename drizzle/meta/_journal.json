@@ -71,6 +71,20 @@
       "when": 1795779072179,
       "tag": "0009_quota_exception",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795779994290,
+      "tag": "0010_bonus",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795779995020,
+      "tag": "0011_bonus_defaults",
+      "breakpoints": true
     }
   ]
 }

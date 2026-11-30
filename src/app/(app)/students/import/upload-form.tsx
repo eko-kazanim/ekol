@@ -7,10 +7,10 @@ import { useIdempotentAction } from "@/components/use-idempotent-action";
 import { uploadAction } from "./actions";
 
 export function UploadForm() {
-  const [state, formAction, pending] = useIdempotentAction(uploadAction);
+  const [state, onSubmit, pending] = useIdempotentAction(uploadAction);
 
   return (
-    <form action={formAction} className="flex flex-col gap-3">
+    <form onSubmit={onSubmit} className="flex flex-col gap-3">
       <Input
         name="file"
         type="file"

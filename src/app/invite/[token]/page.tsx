@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { db } from "@/lib/db";
@@ -19,6 +20,8 @@ export default function InvitePage({ params }: PageProps<"/invite/[token]">) {
 
 async function InviteContent({ params }: { params: PageProps<"/invite/[token]">["params"] }) {
   const { token } = await params;
+  // Validity depends on the current time, so this must render per request, never prerendered.
+  await connection();
   const invitation = await findValidInvitation(db, token);
 
   if (!invitation) {

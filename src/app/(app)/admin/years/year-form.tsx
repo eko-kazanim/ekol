@@ -9,10 +9,10 @@ import type { NewYear } from "@/modules/school/years";
 import { createYearAction } from "./actions";
 
 export function YearForm({ defaults }: { defaults: NewYear }) {
-  const [state, formAction, pending] = useIdempotentAction(createYearAction);
+  const [state, onSubmit, pending] = useIdempotentAction(createYearAction);
 
   return (
-    <form action={formAction} className="grid gap-4 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
+    <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
       <div className="flex flex-col gap-2">
         <Label htmlFor="name">Yıl adı</Label>
         <Input id="name" name="name" defaultValue={defaults.name} required />

@@ -7,16 +7,16 @@ import { dropItemAction } from "./actions";
 
 // FR-IT-05: dropping needs a reason (lost, damaged, withdrawn).
 export function DropButton({ id, code }: { id: string; code: string }) {
-  const [state, formAction, pending] = useIdempotentAction(dropItemAction);
+  const [state, onSubmit, pending] = useIdempotentAction(dropItemAction);
   const reason = useRef<HTMLInputElement>(null);
 
   return (
     <form
-      action={formAction}
       onSubmit={(event) => {
         const answer = window.prompt(`${code} neden merkezden çıkarılıyor? (kayıp, hasarlı, çekildi…)`);
         if (!answer?.trim()) return event.preventDefault();
         reason.current!.value = answer;
+        onSubmit(event);
       }}
       className="inline-flex flex-col items-end gap-1"
     >

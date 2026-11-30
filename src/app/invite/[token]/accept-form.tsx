@@ -6,12 +6,13 @@ import { FormMessage } from "@/components/form-message";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { submitHandler } from "@/components/use-idempotent-action";
 
 export function AcceptForm({ action }: { action: FormAction }) {
   const [state, formAction, pending] = useActionState(action, {});
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <form onSubmit={submitHandler(formAction)} className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
         <Label htmlFor="password">Parola (en az 8 karakter)</Label>
         <Input id="password" name="password" type="password" autoComplete="new-password" minLength={8} required />

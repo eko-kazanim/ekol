@@ -88,7 +88,7 @@ function ItemFields({ studentId, onSaved }: { studentId: string; onSaved: (item:
   const [searching, startSearch] = useTransition();
   const form = useRef<HTMLFormElement>(null);
 
-  const [state, formAction, pending] = useIdempotentAction(async (prev, formData) => {
+  const [state, onSubmit, pending] = useIdempotentAction(async (prev, formData) => {
     const photo = formData.get("photo");
     if (photo instanceof File && photo.size > 0) formData.set("photo", await shrinkPhoto(photo));
     const result = await registerItemAction(prev, formData);
@@ -118,7 +118,7 @@ function ItemFields({ studentId, onSaved }: { studentId: string; onSaved: (item:
   const hasRange = selected?.bringMin != null;
 
   return (
-    <form ref={form} action={formAction} className="flex flex-col gap-5">
+    <form ref={form} onSubmit={onSubmit} className="flex flex-col gap-5">
       <input type="hidden" name="studentId" value={studentId} />
       <input type="hidden" name="category" value={category} />
       {selected && <input type="hidden" name="referenceId" value={selected.id} />}

@@ -22,5 +22,5 @@ export async function acceptInvitationAction(
     if (error instanceof DomainError) return { error: error.message };
     throw error;
   }
-  redirect("/login");
+  redirect("/login?welcome=1");
 }

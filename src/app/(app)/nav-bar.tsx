@@ -34,7 +34,8 @@ const ICONS: Record<NavHref, LucideIcon> = {
   "/admin": Settings,
 };
 
-// Phone bottom bar keeps the daily tasks one tap away; the rest sit behind "Menü".
+// Below 1280 px (phones, tablets, small laptops) the full menu does not fit in one row, so the
+// bottom bar keeps the daily tasks one tap away and the rest sit behind "Menü".
 const BOTTOM_BAR: NavHref[] = ["/", "/items/intake", "/items/delivery", "/students"];
 
 function isActive(pathname: string, href: string) {
@@ -44,7 +45,15 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function NavBar({ allowed, userName }: { allowed: NavHref[]; userName: string }) {
+export function NavBar({
+  allowed,
+  userName,
+  badges,
+}: {
+  allowed: NavHref[];
+  userName: string;
+  badges: Partial<Record<NavHref, number>>;
+}) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const items = NAV_ITEMS.filter((item) => allowed.includes(item.href));
@@ -57,7 +66,7 @@ export function NavBar({ allowed, userName }: { allowed: NavHref[]; userName: st
           <Link href="/" className="font-semibold whitespace-nowrap">
             Eko-Kazanım
           </Link>
-          <nav className="hidden flex-1 items-center gap-1 overflow-x-auto lg:flex">
+          <nav className="hidden flex-1 items-center gap-1 overflow-x-auto xl:flex">
             {items.map((item) => (
               <Link
                 key={item.href}
@@ -68,6 +77,7 @@ export function NavBar({ allowed, userName }: { allowed: NavHref[]; userName: st
                 )}
               >
                 {item.label}
+                <Count n={badges[item.href]} />
               </Link>
             ))}
           </nav>
@@ -83,7 +93,7 @@ export function NavBar({ allowed, userName }: { allowed: NavHref[]; userName: st
       </header>
 
       {menuOpen && (
-        <div className="fixed inset-0 z-30 bg-background/95 p-4 lg:hidden print:hidden">
+        <div className="fixed inset-0 z-30 bg-background/95 p-4 xl:hidden print:hidden">
           <div className="mb-4 flex items-center justify-between">
             <span className="font-semibold">Menü</span>
             <button onClick={() => setMenuOpen(false)} className="rounded-md p-2" aria-label="Menüyü kapat">
@@ -105,6 +115,7 @@ export function NavBar({ allowed, userName }: { allowed: NavHref[]; userName: st
                 >
                   <Icon className="size-5" />
                   {item.label}
+                  <Count n={badges[item.href]} />
                 </Link>
               );
             })}
@@ -112,7 +123,7 @@ export function NavBar({ allowed, userName }: { allowed: NavHref[]; userName: st
         </div>
       )}
 
-      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t bg-background lg:hidden print:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t bg-background xl:hidden print:hidden">
         {bottom.map((item) => {
           const Icon = ICONS[item.href];
           return (
@@ -126,6 +137,7 @@ export function NavBar({ allowed, userName }: { allowed: NavHref[]; userName: st
             >
               <Icon className="size-5" />
               {item.label}
+              <Count n={badges[item.href]} />
             </Link>
           );
         })}
@@ -138,5 +150,14 @@ export function NavBar({ allowed, userName }: { allowed: NavHref[]; userName: st
         </button>
       </nav>
     </>
+  );
+}
+
+function Count({ n }: { n?: number }) {
+  if (!n) return null;
+  return (
+    <span className="ml-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-[10px] font-medium text-white">
+      {n}
+    </span>
   );
 }

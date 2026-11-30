@@ -49,7 +49,8 @@ The MVP follows the four-week plan in the Functional Analysis (FA v2.0).
 | Camera scanning: student cards, book barcodes (ISBN), item labels | ✅ Done |
 | Optional item photo with EXIF stripped | ✅ Done |
 | Item delivery, weekly take quota, "bringer cannot take own item", quota exceptions | ✅ Done |
-| Bonus points with approval, goals, rankings, public screen, reports | ⏳ Week 3 |
+| Bonus points: proposal, approval by a different person, limits; linking teachers to classes | ✅ Done |
+| Goals, rankings, public screen, reports | ⏳ Week 3 |
 | Corrections, password reset, backups, hardening, deployment | ⏳ Week 4 |
 
 Screens that are not built yet open with a "coming soon" note.
@@ -189,6 +190,17 @@ that item themselves, or when the student's weekly take quota for the category i
 (default 3 per category, week starts Monday 00:00 Turkey time). A manager can then allow one more,
 either at the desk with a reason or ahead of time in **Yönetim → Kota istisnaları**.
 
+### 9. Bonus points
+
+First link each class to its teacher's account in **Yönetim → Sınıflar ve öğretmenler**; the Excel
+import only knows teacher names, and a teacher can propose bonuses only for a linked class.
+
+**Bonus Puan** → find the student → points and reason → **Öner**. The proposal waits until a school
+or OAB manager other than the proposer approves it; only then do the points reach the student and the
+class. Rejections need a reason. Managers see the number of proposals waiting for them next to
+"Bonus Puan" in the menu. Limits per proposal and per student per year (starting at 10 and 50) are in
+**Yönetim → Bonus ayarları**.
+
 ---
 
 ## Roles
@@ -199,9 +211,9 @@ lives in one place: [`src/lib/policy/index.ts`](src/lib/policy/index.ts).
 | Role | Can do |
 |---|---|
 | Sistem yöneticisi (`SYSTEM_ADMIN`) | Everything, including inviting other system administrators |
-| Okul yöneticisi (`SCHOOL_ADMIN`) | Users and invitations (except system admins), years, imports, catalog, point ranges, quota exceptions, item work |
-| OAB yöneticisi (`OAB_ADMIN`) | Item work, bonus, reports |
-| Öğretmen (`TEACHER`) | Item work for all students, bonus proposals for own class, reports |
+| Okul yöneticisi (`SCHOOL_ADMIN`) | Users and invitations (except system admins), years, imports, classes, catalog, point ranges, quota exceptions, bonus settings, bonus proposals and approvals, item work |
+| OAB yöneticisi (`OAB_ADMIN`) | Item work, bonus proposals and approvals, reports |
+| Öğretmen (`TEACHER`) | Item work for all students, bonus proposals for the linked class only, reports |
 | Veli – görevli (`PARENT`) | Item intake, labels, inventory, delivery |
 | Öğrenci | No account; identified by the QR card |
 

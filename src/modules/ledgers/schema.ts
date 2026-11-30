@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { index, integer, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { user } from "../../lib/auth/schema";
+import { bonusRequest } from "../bonus/schema";
 import { ecoNumeric } from "../catalog/schema";
 import { productItem } from "../items/schema";
 import { academicYear, classroom, student } from "../school/schema";
@@ -28,6 +29,7 @@ export const pointLedger = pgTable(
     kind: pointKind().notNull(),
     points: integer().notNull(),
     itemId: uuid().references(() => productItem.id),
+    bonusRequestId: uuid().references(() => bonusRequest.id),
     actorUserId: text()
       .notNull()
       .references(() => user.id),

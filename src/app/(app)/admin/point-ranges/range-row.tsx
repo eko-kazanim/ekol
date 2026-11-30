@@ -15,10 +15,10 @@ const FIELDS = [
 ] as const;
 
 export function RangeRow({ referenceCode, range }: { referenceCode: string; range: Range }) {
-  const [state, formAction, pending] = useIdempotentAction(setPointRangeAction);
+  const [state, onSubmit, pending] = useIdempotentAction(setPointRangeAction);
 
   return (
-    <form action={formAction} className="flex flex-wrap items-center gap-2">
+    <form onSubmit={onSubmit} className="flex flex-wrap items-center gap-2">
       <input type="hidden" name="referenceCode" value={referenceCode} />
       {FIELDS.map(([name, label]) => (
         <Input

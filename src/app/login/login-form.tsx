@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,6 +9,8 @@ import { authClient } from "@/lib/auth/client";
 
 export function LoginForm() {
   const router = useRouter();
+  // Set by the invitation page after the account was opened.
+  const welcome = useSearchParams().has("welcome");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -37,6 +39,11 @@ export function LoginForm() {
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
+      {welcome && (
+        <p role="status" className="rounded-lg border border-green-600/40 bg-green-600/5 p-3 text-sm">
+          Hesabınız açıldı. Belirlediğiniz parolayla giriş yapabilirsiniz.
+        </p>
+      )}
       <div className="flex flex-col gap-2">
         <Label htmlFor="email">E-posta</Label>
         <Input id="email" name="email" type="email" autoComplete="email" required />

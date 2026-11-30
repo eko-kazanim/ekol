@@ -8,10 +8,10 @@ import { useIdempotentAction } from "@/components/use-idempotent-action";
 import { grantExceptionAction } from "./actions";
 
 export function GrantForm() {
-  const [state, formAction, pending] = useIdempotentAction(grantExceptionAction);
+  const [state, onSubmit, pending] = useIdempotentAction(grantExceptionAction, { resetOnSuccess: true });
 
   return (
-    <form action={formAction} className="grid gap-3 sm:grid-cols-[1fr_auto_2fr_auto] sm:items-end">
+    <form onSubmit={onSubmit} className="grid gap-3 sm:grid-cols-[1fr_auto_2fr_auto] sm:items-end">
       <div className="flex flex-col gap-2">
         <Label htmlFor="student">Öğrenci</Label>
         <Input id="student" name="student" placeholder="Kart kodu veya okul no" required />

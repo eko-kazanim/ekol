@@ -13,6 +13,8 @@ const SECTIONS = [
   { href: "/admin/catalog", title: "Çevresel katalog", description: "Referans tablosunu yükle ve aktifleştir." },
   { href: "/admin/point-ranges", title: "Puan aralıkları", description: "Ürün tipine göre getirme/alma puanı sınırları." },
   { href: "/admin/quota-exceptions", title: "Kota istisnaları", description: "Haftalık alma sınırı için tek kullanımlık izin." },
+  { href: "/admin/classes", title: "Sınıflar ve öğretmenler", description: "Öğretmen hesabını sınıfına bağla." },
+  { href: "/admin/bonus-settings", title: "Bonus ayarları", description: "Öneri başına ve yıllık bonus sınırları." },
 ];
 
 export default function AdminPage() {

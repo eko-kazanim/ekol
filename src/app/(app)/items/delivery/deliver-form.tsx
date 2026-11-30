@@ -16,10 +16,10 @@ type Props = {
 };
 
 export function DeliverForm({ itemId, studentId, needsException, blocked }: Props) {
-  const [state, formAction, pending] = useIdempotentAction(deliverAction);
+  const [state, onSubmit, pending] = useIdempotentAction(deliverAction);
 
   return (
-    <form action={formAction} className="flex flex-col gap-3">
+    <form onSubmit={onSubmit} className="flex flex-col gap-3">
       <input type="hidden" name="itemId" value={itemId} />
       <input type="hidden" name="studentId" value={studentId} />
       {needsException && (

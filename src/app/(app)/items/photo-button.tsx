@@ -8,7 +8,7 @@ import { setPhotoAction } from "./intake/actions";
 
 // Picking a file submits right away; there is nothing else to fill in.
 export function PhotoButton({ id, hasPhoto }: { id: string; hasPhoto: boolean }) {
-  const [state, formAction, pending] = useIdempotentAction(setPhotoAction);
+  const [state, , pending, dispatch] = useIdempotentAction(setPhotoAction);
   const input = useRef<HTMLInputElement>(null);
 
   return (
@@ -43,7 +43,7 @@ export function PhotoButton({ id, hasPhoto }: { id: string; hasPhoto: boolean })
           const formData = new FormData();
           formData.set("id", id);
           formData.set("photo", await shrinkPhoto(file));
-          startTransition(() => formAction(formData));
+          startTransition(() => dispatch(formData));
         }}
       />
       {state.error && <span className="text-xs text-destructive">{state.error}</span>}

@@ -10,10 +10,10 @@ import { ROLE_LABELS } from "./labels";
 import { createInvitationAction } from "./actions";
 
 export function InviteForm({ roles }: { roles: UserRole[] }) {
-  const [state, formAction, pending] = useIdempotentAction(createInvitationAction);
+  const [state, onSubmit, pending] = useIdempotentAction(createInvitationAction, { resetOnSuccess: true });
 
   return (
-    <form action={formAction} className="grid gap-4 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end">
+    <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end">
       <div className="flex flex-col gap-2">
         <Label htmlFor="name">Ad soyad</Label>
         <Input id="name" name="name" required />

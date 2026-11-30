@@ -31,6 +31,7 @@ export async function listStudents(
       lastName: student.lastName,
       cardCode: student.cardCode,
       classCode: classroom.code,
+      classroomId: classroom.id,
     })
     .from(enrollment)
     .innerJoin(student, eq(student.id, enrollment.studentId))
@@ -58,6 +59,7 @@ export async function getEnrolledStudent(db: Db, actor: Actor, yearId: string, b
       firstName: student.firstName,
       lastName: student.lastName,
       classCode: classroom.code,
+      classroomId: classroom.id,
     })
     .from(enrollment)
     .innerJoin(student, eq(student.id, enrollment.studentId))

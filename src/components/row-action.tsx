@@ -13,13 +13,13 @@ type Props = {
 };
 
 export function RowAction({ action, id, label, confirm, variant = "outline" }: Props) {
-  const [state, formAction, pending] = useIdempotentAction(action);
+  const [state, onSubmit, pending] = useIdempotentAction(action);
 
   return (
     <form
-      action={formAction}
       onSubmit={(event) => {
-        if (confirm && !window.confirm(confirm)) event.preventDefault();
+        if (confirm && !window.confirm(confirm)) return event.preventDefault();
+        onSubmit(event);
       }}
       className="inline-flex flex-col items-end gap-1"
     >

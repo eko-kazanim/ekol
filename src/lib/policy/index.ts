@@ -18,11 +18,19 @@ export type Action =
   // FR-DL-05: single-use exception to a weekly take quota.
   | { type: "quota.exception" }
   | { type: "bonus.view" }
+  // Teachers propose only for their own class: the student's class teacher account must be theirs.
+  | { type: "bonus.propose"; classTeacherUserId: string | null }
+  | { type: "bonus.approve" }
+  | { type: "bonus.settings" }
+  // Linking teacher accounts to classes.
+  | { type: "class.manage" }
   | { type: "report.view" };
 
 const ADMINS: UserRole[] = ["SYSTEM_ADMIN", "SCHOOL_ADMIN"];
 const ALL_STAFF: UserRole[] = ["SYSTEM_ADMIN", "SCHOOL_ADMIN", "OAB_ADMIN", "TEACHER", "PARENT"];
 const BONUS_ROLES: UserRole[] = ["SCHOOL_ADMIN", "OAB_ADMIN", "TEACHER"];
+// FA §3: bonus approval sits with school and OAB management; teachers only propose.
+const BONUS_APPROVERS: UserRole[] = ["SCHOOL_ADMIN", "OAB_ADMIN"];
 const REPORT_ROLES: UserRole[] = ["SYSTEM_ADMIN", "SCHOOL_ADMIN", "OAB_ADMIN", "TEACHER"];
 
 export function can(actor: Actor, action: Action): boolean {
@@ -32,7 +40,14 @@ export function can(actor: Actor, action: Action): boolean {
     case "student.import":
     case "catalog.manage":
     case "quota.exception":
+    case "bonus.settings":
+    case "class.manage":
       return ADMINS.includes(actor.role);
+    case "bonus.propose":
+      if (actor.role === "TEACHER") return action.classTeacherUserId === actor.id;
+      return BONUS_APPROVERS.includes(actor.role);
+    case "bonus.approve":
+      return BONUS_APPROVERS.includes(actor.role);
     case "user.invite":
       return actor.role === "SYSTEM_ADMIN" || (actor.role === "SCHOOL_ADMIN" && action.role !== "SYSTEM_ADMIN");
     case "user.disable":

@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth/session";
+import { db } from "@/lib/db";
 import { can } from "@/lib/policy";
+import { pendingBonusCount } from "@/modules/bonus/service";
 import { NavBar } from "./nav-bar";
 import { NAV_ITEMS } from "./nav-items";
 
@@ -12,7 +14,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <Suspense fallback={<div className="h-14 border-b print:hidden" />}>
         <Nav />
       </Suspense>
-      <div className="flex flex-1 flex-col pb-16 lg:pb-0 print:pb-0">{children}</div>
+      <div className="flex flex-1 flex-col pb-16 xl:pb-0 print:pb-0">{children}</div>
     </div>
   );
 }
@@ -20,5 +22,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
 async function Nav() {
   const me = await requireUser();
   const allowed = NAV_ITEMS.filter((item) => item.action === null || can(me, item.action)).map((i) => i.href);
-  return <NavBar allowed={allowed} userName={me.name} />;
+  // Approvers see how many bonus proposals wait for them (in place of §5.11 notifications for now).
+  const badges = { "/bonus": await pendingBonusCount(db, me) };
+  return <NavBar allowed={allowed} userName={me.name} badges={badges} />;
 }
