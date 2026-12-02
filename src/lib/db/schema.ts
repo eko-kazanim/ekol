@@ -9,3 +9,4 @@ export * from "../../modules/identity/schema";
 export * from "../../modules/items/schema";
 export * from "../../modules/ledgers/schema";
 export * from "../../modules/school/schema";
+export * from "../../modules/screen/schema";

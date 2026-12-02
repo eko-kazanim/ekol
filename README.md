@@ -52,7 +52,8 @@ The MVP follows the four-week plan in the Functional Analysis (FA v2.0).
 | Bonus points: proposal, approval by a different person, limits; linking teachers to classes | ✅ Done |
 | Goals with 75% threshold lists, yearly student and class rankings (1, 1, 2 on ties) | ✅ Done |
 | Phone use: installable PWA, offline page and connection banner, 44 px touch targets, card lists | ✅ Done |
-| Public screen, reports, notifications | ⏳ Week 3 |
+| Public display screen (school TV and class smart board) with device links and masked names | ✅ Done |
+| Reports, notifications | ⏳ Week 3 |
 | Corrections, password reset, backups, hardening, deployment | ⏳ Week 4 |
 
 Screens that are not built yet open with a "coming soon" note.
@@ -211,6 +212,15 @@ class, the target points, the dates (whole days, Turkey time, inside the open ye
 target) and **Hedefe Yaklaşanlar** (at or above the threshold), from points earned between the goal
 dates. The **sıralaması** tab ranks students and classes on the year's total points; equal points
 share a place and the next place follows without a gap (1, 1, 2), as decided by the school.
+
+### 11. Public display screen
+
+**Yönetim → Genel gösterim ekranları → Yeni ekran.** Choose "Okul ekranı" for a TV in the centre or a
+corridor, or a class for that classroom's smart board. The link is shown **once**; open it on the screen
+and leave it open. It needs no login, refreshes every 10 seconds and shows only aggregated numbers and
+masked names (initials such as "Ay. Yı." by default, or the "EKO630K" number format). Revoke a screen
+there if its link is lost. Everyday equivalents (e.g. "≈ 120 km by car") appear only after the school
+enters a factor and its source for each measure; the app never invents them.
 
 ---
 

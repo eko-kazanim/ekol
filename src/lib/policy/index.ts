@@ -26,6 +26,8 @@ export type Action =
   | { type: "class.manage" }
   // Creating and removing goals; viewing them falls under report.view.
   | { type: "goal.manage" }
+  // Public screen devices, name display mode and everyday equivalents.
+  | { type: "screen.manage" }
   | { type: "report.view" };
 
 const ADMINS: UserRole[] = ["SYSTEM_ADMIN", "SCHOOL_ADMIN"];
@@ -45,6 +47,7 @@ export function can(actor: Actor, action: Action): boolean {
     case "bonus.settings":
     case "class.manage":
     case "goal.manage":
+    case "screen.manage":
       return ADMINS.includes(actor.role);
     case "bonus.propose":
       if (actor.role === "TEACHER") return action.classTeacherUserId === actor.id;

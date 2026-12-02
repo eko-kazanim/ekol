@@ -15,6 +15,7 @@ const SECTIONS = [
   { href: "/admin/quota-exceptions", title: "Kota istisnaları", description: "Haftalık alma sınırı için tek kullanımlık izin." },
   { href: "/admin/classes", title: "Sınıflar ve öğretmenler", description: "Öğretmen hesabını sınıfına bağla." },
   { href: "/admin/bonus-settings", title: "Bonus ayarları", description: "Öneri başına ve yıllık bonus sınırları." },
+  { href: "/admin/screens", title: "Genel gösterim ekranları", description: "TV ve akıllı tahta bağlantıları, isim gösterimi." },
 ];
 
 export default function AdminPage() {

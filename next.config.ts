@@ -24,6 +24,14 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // Public screens (AD-20): never cached by proxies, never indexed.
+        source: "/screen/:token*",
+        headers: [
+          { key: "Cache-Control", value: "no-store" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
+      },
+      {
         source: "/sw.js",
         headers: [
           { key: "Content-Type", value: "application/javascript; charset=utf-8" },

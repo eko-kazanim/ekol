@@ -62,7 +62,25 @@ export async function listGoals(db: Db, actor: Actor, yearId: string) {
 }
 
 export type Goal = typeof goal.$inferSelect;
-export type ProgressRow = { id: string; name: string; classCode: string | null; points: number; percent: number };
+export type StudentIdentity = { firstName: string; lastName: string; schoolNumber: string };
+export type ProgressRow = {
+  id: string;
+  name: string;
+  // Set for student goals so public screens can mask; null for class goals.
+  student: StudentIdentity | null;
+  classCode: string | null;
+  points: number;
+  percent: number;
+};
+type ProgressSql = {
+  id: string;
+  name: string;
+  first_name: string | null;
+  last_name: string | null;
+  school_number: string | null;
+  class_code: string | null;
+  points: number;
+};
 
 /**
  * FR-GL-04: who is approaching (threshold ≤ points < target) and who has achieved the goal.
@@ -71,24 +89,33 @@ export type ProgressRow = { id: string; name: string; classCode: string | null; 
  */
 export async function goalProgress(db: Db, actor: Actor, g: Goal) {
   authorize(actor, { type: "report.view" });
+  return computeGoalProgress(db, g);
+}
+
+// The compute* and rank* functions below do not authorize. Staff pages reach them through the
+// authorizing wrappers; the public screen calls them only after verifying its device token.
+
+export async function computeGoalProgress(db: Db, g: Goal) {
   // points * 100 >= target * threshold keeps the comparison in integers (no rounding at 75%).
   const minimum = sql`${g.targetPoints}::int * ${g.thresholdPercent}::int`;
   const window = sql`p.academic_year_id = ${g.academicYearId} AND p.at >= ${dayStart(g.startsOn)} AND p.at < ${dayAfter(g.endsOn)}`;
 
   const result =
     g.scope === "STUDENT"
-      ? await db.execute<{ id: string; name: string; class_code: string | null; points: number }>(sql`
-          SELECT s.id, s.first_name || ' ' || s.last_name AS name, c.code AS class_code, sum(p.points)::int AS points
+      ? await db.execute<ProgressSql>(sql`
+          SELECT s.id, s.first_name || ' ' || s.last_name AS name, s.first_name, s.last_name, s.school_number,
+                 c.code AS class_code, sum(p.points)::int AS points
           FROM point_ledger p
           JOIN student s ON s.id = p.student_id
           LEFT JOIN enrollment e ON e.student_id = s.id AND e.academic_year_id = ${g.academicYearId}
           LEFT JOIN classroom c ON c.id = e.classroom_id
           WHERE ${window}
-          GROUP BY s.id, s.first_name, s.last_name, c.code
+          GROUP BY s.id, s.first_name, s.last_name, s.school_number, c.code
           HAVING sum(p.points) * 100 >= ${minimum}
           ORDER BY points DESC, name`)
-      : await db.execute<{ id: string; name: string; class_code: string | null; points: number }>(sql`
-          SELECT c.id, c.code AS name, c.code AS class_code, sum(p.points)::int AS points
+      : await db.execute<ProgressSql>(sql`
+          SELECT c.id, c.code AS name, NULL AS first_name, NULL AS last_name, NULL AS school_number,
+                 c.code AS class_code, sum(p.points)::int AS points
           FROM point_ledger p
           JOIN classroom c ON c.id = p.classroom_id
           WHERE ${window}
@@ -99,6 +126,7 @@ export async function goalProgress(db: Db, actor: Actor, g: Goal) {
   const rows: ProgressRow[] = result.rows.map((r) => ({
     id: r.id,
     name: r.name,
+    student: r.first_name === null ? null : { firstName: r.first_name, lastName: r.last_name!, schoolNumber: r.school_number! },
     classCode: r.class_code,
     points: r.points,
     percent: Math.floor((r.points * 100) / g.targetPoints),
@@ -118,13 +146,28 @@ const RANKING_LIMIT = 50;
  */
 export async function studentRanking(db: Db, actor: Actor, yearId: string, q?: string) {
   authorize(actor, { type: "report.view" });
-  const term = q?.trim();
+  return rankStudents(db, yearId, { q });
+}
+
+/** With classroomId, places are counted within that class (the smart-board view). */
+export async function rankStudents(db: Db, yearId: string, opts: { q?: string; classroomId?: string; limit?: number } = {}) {
+  const term = opts.q?.trim();
   const filter = term
     ? sql`WHERE r.school_number = ${term} OR r.search_name LIKE ${`%${foldTurkish(term)}%`}`
     : sql``;
-  const result = await db.execute<{ id: string; name: string; class_code: string; points: number; place: number }>(sql`
-    SELECT r.id, r.name, r.class_code, r.points, r.place FROM (
-      SELECT s.id, s.first_name || ' ' || s.last_name AS name, s.last_name, s.school_number, s.search_name,
+  const inClass = opts.classroomId ? sql`AND e.classroom_id = ${opts.classroomId}` : sql``;
+  const result = await db.execute<{
+    id: string;
+    name: string;
+    first_name: string;
+    last_name: string;
+    school_number: string;
+    class_code: string;
+    points: number;
+    place: number;
+  }>(sql`
+    SELECT r.id, r.name, r.first_name, r.last_name, r.school_number, r.class_code, r.points, r.place FROM (
+      SELECT s.id, s.first_name || ' ' || s.last_name AS name, s.first_name, s.last_name, s.school_number, s.search_name,
              c.code AS class_code, coalesce(t.points, 0)::int AS points,
              dense_rank() OVER (ORDER BY coalesce(t.points, 0) DESC)::int AS place
       FROM enrollment e
@@ -133,17 +176,21 @@ export async function studentRanking(db: Db, actor: Actor, yearId: string, q?: s
       LEFT JOIN (
         SELECT student_id, sum(points) AS points FROM point_ledger WHERE academic_year_id = ${yearId} GROUP BY student_id
       ) t ON t.student_id = s.id
-      WHERE e.academic_year_id = ${yearId}
+      WHERE e.academic_year_id = ${yearId} ${inClass}
     ) r
     ${filter}
     ORDER BY r.place, r.last_name, r.name
-    LIMIT ${RANKING_LIMIT}`);
+    LIMIT ${opts.limit ?? RANKING_LIMIT}`);
   return result.rows;
 }
 
 /** Yearly class ranking by total points (FR-PT-08); student count and average are shown alongside. */
 export async function classRanking(db: Db, actor: Actor, yearId: string) {
   authorize(actor, { type: "report.view" });
+  return rankClasses(db, yearId);
+}
+
+export async function rankClasses(db: Db, yearId: string) {
   const result = await db.execute<{ id: string; code: string; points: number; students: number; average: string; place: number }>(sql`
     SELECT c.id, c.code, coalesce(t.points, 0)::int AS points, coalesce(n.students, 0)::int AS students,
            round(coalesce(t.points, 0)::numeric / greatest(coalesce(n.students, 0), 1), 1)::text AS average,
