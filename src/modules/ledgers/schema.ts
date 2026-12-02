@@ -35,7 +35,12 @@ export const pointLedger = pgTable(
       .references(() => user.id),
     at: timestamp(tz).notNull().defaultNow(),
   },
-  (t) => [index().on(t.academicYearId, t.studentId), index().on(t.academicYearId, t.classroomId)],
+  (t) => [
+    index().on(t.academicYearId, t.studentId),
+    index().on(t.academicYearId, t.classroomId),
+    // Goal progress sums points inside a date window.
+    index().on(t.academicYearId, t.at),
+  ],
 );
 
 // Points and eco values are independent; no formula links them (BR-006).

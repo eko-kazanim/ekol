@@ -85,6 +85,13 @@
       "when": 1795779995020,
       "tag": "0011_bonus_defaults",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796205349791,
+      "tag": "0012_goals",
+      "breakpoints": true
     }
   ]
 }

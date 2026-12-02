@@ -50,7 +50,8 @@ The MVP follows the four-week plan in the Functional Analysis (FA v2.0).
 | Optional item photo with EXIF stripped | ✅ Done |
 | Item delivery, weekly take quota, "bringer cannot take own item", quota exceptions | ✅ Done |
 | Bonus points: proposal, approval by a different person, limits; linking teachers to classes | ✅ Done |
-| Goals, rankings, public screen, reports | ⏳ Week 3 |
+| Goals with 75% threshold lists, yearly student and class rankings (1, 1, 2 on ties) | ✅ Done |
+| Public screen, reports, notifications | ⏳ Week 3 |
 | Corrections, password reset, backups, hardening, deployment | ⏳ Week 4 |
 
 Screens that are not built yet open with a "coming soon" note.
@@ -200,6 +201,15 @@ or OAB manager other than the proposer approves it; only then do the points reac
 class. Rejections need a reason. Managers see the number of proposals waiting for them next to
 "Bonus Puan" in the menu. Limits per proposal and per student per year (starting at 10 and 50) are in
 **Yönetim → Bonus ayarları**.
+
+### 10. Goals and rankings
+
+**Hedefler → Yeni hedef** (school and system admins): choose whether the goal is per student or per
+class, the target points, the dates (whole days, Turkey time, inside the open year) and the
+"approaching" threshold (75% by default). Each goal card lists **Hak Kazananlar** (reached the
+target) and **Hedefe Yaklaşanlar** (at or above the threshold), from points earned between the goal
+dates. The **sıralaması** tab ranks students and classes on the year's total points; equal points
+share a place and the next place follows without a gap (1, 1, 2), as decided by the school.
 
 ---
 

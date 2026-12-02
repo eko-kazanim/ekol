@@ -24,6 +24,8 @@ export type Action =
   | { type: "bonus.settings" }
   // Linking teacher accounts to classes.
   | { type: "class.manage" }
+  // Creating and removing goals; viewing them falls under report.view.
+  | { type: "goal.manage" }
   | { type: "report.view" };
 
 const ADMINS: UserRole[] = ["SYSTEM_ADMIN", "SCHOOL_ADMIN"];
@@ -42,6 +44,7 @@ export function can(actor: Actor, action: Action): boolean {
     case "quota.exception":
     case "bonus.settings":
     case "class.manage":
+    case "goal.manage":
       return ADMINS.includes(actor.role);
     case "bonus.propose":
       if (actor.role === "TEACHER") return action.classTeacherUserId === actor.id;
