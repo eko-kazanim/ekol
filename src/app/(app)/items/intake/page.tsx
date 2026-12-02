@@ -114,7 +114,7 @@ async function StudentDesk({ me, student }: { me: CurrentUser; student: DeskStud
               {weekly.map((w) => `${CATEGORY_LABELS[w.category]} ${w.used}/${w.quota}`).join(", ")}
             </div>
           </div>
-          <Link href="/items/intake" className="text-sm underline">
+          <Link href="/items/intake" className="inline-block py-2 text-sm underline">
             Öğrenciyi değiştir
           </Link>
         </CardContent>

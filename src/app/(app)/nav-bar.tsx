@@ -84,7 +84,7 @@ export function NavBar({
           <div className="ml-auto flex items-center gap-2">
             <span className="hidden text-sm text-muted-foreground sm:inline">{userName}</span>
             <form action={signOutAction}>
-              <button type="submit" className="rounded-md p-2 hover:bg-muted" aria-label="Çıkış yap">
+              <button type="submit" className="rounded-md p-3 hover:bg-muted xl:p-2" aria-label="Çıkış yap">
                 <LogOut className="size-4" />
               </button>
             </form>
@@ -96,7 +96,7 @@ export function NavBar({
         <div className="fixed inset-0 z-30 bg-background/95 p-4 xl:hidden print:hidden">
           <div className="mb-4 flex items-center justify-between">
             <span className="font-semibold">Menü</span>
-            <button onClick={() => setMenuOpen(false)} className="rounded-md p-2" aria-label="Menüyü kapat">
+            <button onClick={() => setMenuOpen(false)} className="rounded-md p-3" aria-label="Menüyü kapat">
               <X className="size-5" />
             </button>
           </div>

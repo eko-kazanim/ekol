@@ -58,7 +58,7 @@ async function StudentsContent({ searchParams }: { searchParams: PageProps<"/stu
           name="classroom"
           defaultValue={classroomId ?? ""}
           aria-label="Sınıf"
-          className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm"
+          className="h-11 sm:h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm"
         >
           <option value="">Tüm sınıflar</option>
           {classes.map((c) => (

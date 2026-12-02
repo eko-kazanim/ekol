@@ -86,7 +86,7 @@ async function ItemsContent({ searchParams }: { searchParams: PageProps<"/items"
           name="category"
           defaultValue={category ?? ""}
           aria-label="Kategori"
-          className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm"
+          className="h-11 sm:h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm"
         >
           <option value="">Tüm kategoriler</option>
           {productCategory.enumValues.map((c) => (
@@ -129,51 +129,85 @@ async function ItemsContent({ searchParams }: { searchParams: PageProps<"/items"
           {items.length === 0 ? (
             <p className="text-sm text-muted-foreground">Ürün yok.</p>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Kod</TableHead>
-                  <TableHead>Ad</TableHead>
-                  <TableHead>Kategori</TableHead>
-                  <TableHead>Durum</TableHead>
-                  <TableHead>Giriş</TableHead>
-                  <TableHead />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
+            <>
+              {/* Phones: one card per item, so status and actions are not hidden behind a sideways scroll. */}
+              <ul className="flex flex-col divide-y sm:hidden">
                 {items.map((i) => (
-                  <TableRow key={i.id}>
-                    <TableCell className="font-mono text-xs">{i.code}</TableCell>
-                    <TableCell>{i.name}</TableCell>
-                    <TableCell>{CATEGORY_LABELS[i.category]}</TableCell>
-                    <TableCell>
-                      <Badge variant={i.status === "IN_CENTER" ? "secondary" : "outline"}>{STATUS_LABELS[i.status]}</Badge>
-                      {!i.labelPrintedAt && (
-                        <Badge variant="outline" className="ml-1">
-                          Etiket bekliyor
-                        </Badge>
-                      )}
-                      {recipients.has(i.id) && (
-                        <div className="mt-1 text-xs text-muted-foreground">
-                          → {recipients.get(i.id)!.name}, {dateFormat.format(recipients.get(i.id)!.at)}
-                        </div>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-xs">{dateFormat.format(i.createdAt)}</TableCell>
-                    <TableCell className="flex items-start justify-end gap-2">
-                      <PhotoButton id={i.id} hasPhoto={Boolean(i.photoKey)} />
-                      <a href={`/items/labels/pdf?ids=${i.id}`} target="_blank" rel="noreferrer" className="text-sm underline">
-                        Etiket
-                      </a>
-                      {i.status === "IN_CENTER" && <DropButton id={i.id} code={i.code} />}
-                    </TableCell>
-                  </TableRow>
+                  <li key={i.id} className="flex flex-col gap-2 py-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="font-medium">{i.name}</span>
+                      <span className="font-mono text-xs text-muted-foreground">{i.code}</span>
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      {CATEGORY_LABELS[i.category]} · giriş {dateFormat.format(i.createdAt)}
+                    </div>
+                    <ItemStatus item={i} recipient={recipients.get(i.id)} />
+                    <ItemActions item={i} />
+                  </li>
                 ))}
-              </TableBody>
-            </Table>
+              </ul>
+              <div className="hidden sm:block">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Kod</TableHead>
+                      <TableHead>Ad</TableHead>
+                      <TableHead>Kategori</TableHead>
+                      <TableHead>Durum</TableHead>
+                      <TableHead>Giriş</TableHead>
+                      <TableHead />
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {items.map((i) => (
+                      <TableRow key={i.id}>
+                        <TableCell className="font-mono text-xs">{i.code}</TableCell>
+                        <TableCell>{i.name}</TableCell>
+                        <TableCell>{CATEGORY_LABELS[i.category]}</TableCell>
+                        <TableCell>
+                          <ItemStatus item={i} recipient={recipients.get(i.id)} />
+                        </TableCell>
+                        <TableCell className="text-xs">{dateFormat.format(i.createdAt)}</TableCell>
+                        <TableCell>
+                          <ItemActions item={i} />
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </>
           )}
         </CardContent>
       </Card>
     </>
+  );
+}
+
+type Item = Awaited<ReturnType<typeof listItems>>[number];
+
+function ItemStatus({ item, recipient }: { item: Item; recipient?: { name: string; at: Date } }) {
+  return (
+    <div className="flex flex-wrap items-center gap-1">
+      <Badge variant={item.status === "IN_CENTER" ? "secondary" : "outline"}>{STATUS_LABELS[item.status]}</Badge>
+      {!item.labelPrintedAt && <Badge variant="outline">Etiket bekliyor</Badge>}
+      {recipient && (
+        <div className="w-full text-xs text-muted-foreground">
+          → {recipient.name}, {dateFormat.format(recipient.at)}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ItemActions({ item }: { item: Item }) {
+  return (
+    <div className="flex items-start gap-3 sm:justify-end sm:gap-2">
+      <PhotoButton id={item.id} hasPhoto={Boolean(item.photoKey)} />
+      <a href={`/items/labels/pdf?ids=${item.id}`} target="_blank" rel="noreferrer" className="py-2 text-sm underline sm:py-0">
+        Etiket
+      </a>
+      {item.status === "IN_CENTER" && <DropButton id={item.id} code={item.code} />}
+    </div>
   );
 }

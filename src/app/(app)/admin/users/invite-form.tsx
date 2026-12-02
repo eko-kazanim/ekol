@@ -29,7 +29,7 @@ export function InviteForm({ roles }: { roles: UserRole[] }) {
           name="role"
           required
           defaultValue="PARENT"
-          className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm"
+          className="h-11 sm:h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm"
         >
           {roles.map((role) => (
             <option key={role} value={role}>

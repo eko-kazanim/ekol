@@ -16,7 +16,7 @@ export function TeacherSelect({ classroomId, current, teachers }: { classroomId:
         name="teacherUserId"
         defaultValue={current ?? ""}
         aria-label="Öğretmen hesabı"
-        className="h-8 min-w-56 rounded-lg border border-input bg-transparent px-2.5 text-sm"
+        className="h-11 sm:h-8 min-w-56 rounded-lg border border-input bg-transparent px-2.5 text-sm"
       >
         <option value="">— Bağlı değil —</option>
         {teachers.map((t) => (

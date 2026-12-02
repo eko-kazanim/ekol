@@ -29,7 +29,7 @@ export function DeliverForm({ itemId, studentId, needsException, blocked }: Prop
         </div>
       )}
       <FormMessage state={state} />
-      <Button type="submit" size="lg" disabled={pending || blocked} className="self-start">
+      <Button type="submit" size="lg" disabled={pending || blocked} className="w-full sm:w-auto sm:self-start">
         {pending ? "Teslim ediliyor…" : needsException ? "Gerekçeyle istisna ver ve teslim et" : "Teslim et"}
       </Button>
     </form>

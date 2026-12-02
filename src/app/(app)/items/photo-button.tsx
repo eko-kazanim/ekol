@@ -23,7 +23,7 @@ export function PhotoButton({ id, hasPhoto }: { id: string; hasPhoto: boolean })
           type="button"
           onClick={() => input.current?.click()}
           disabled={pending}
-          className="rounded-md p-1 hover:bg-muted"
+          className="rounded-md p-2.5 hover:bg-muted sm:p-1"
           aria-label={hasPhoto ? "Fotoğrafı değiştir" : "Fotoğraf ekle"}
           title={hasPhoto ? "Fotoğrafı değiştir" : "Fotoğraf ekle"}
         >

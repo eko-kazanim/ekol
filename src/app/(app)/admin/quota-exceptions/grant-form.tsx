@@ -18,7 +18,7 @@ export function GrantForm() {
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="category">Kategori</Label>
-        <select id="category" name="category" className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm">
+        <select id="category" name="category" className="h-11 sm:h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm">
           <option value="book">Kitap</option>
           <option value="toy">Oyuncak</option>
           <option value="clothing">Kıyafet</option>

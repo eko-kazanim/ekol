@@ -51,6 +51,7 @@ The MVP follows the four-week plan in the Functional Analysis (FA v2.0).
 | Item delivery, weekly take quota, "bringer cannot take own item", quota exceptions | ✅ Done |
 | Bonus points: proposal, approval by a different person, limits; linking teachers to classes | ✅ Done |
 | Goals with 75% threshold lists, yearly student and class rankings (1, 1, 2 on ties) | ✅ Done |
+| Phone use: installable PWA, offline page and connection banner, 44 px touch targets, card lists | ✅ Done |
 | Public screen, reports, notifications | ⏳ Week 3 |
 | Corrections, password reset, backups, hardening, deployment | ⏳ Week 4 |
 
@@ -240,6 +241,12 @@ address shows no camera. For phone testing on the same Wi-Fi:
    `TRUSTED_ORIGINS=https://192.168.1.20:3000` (otherwise sign-in from the phone is rejected).
 3. Open that address on the phone and accept the certificate warning
    (Advanced → Proceed). The warning is expected for a local certificate.
+
+**Add to home screen.** The app is a PWA: on Android Chrome use the menu → *Uygulamayı yükle / Ana
+ekrana ekle*, on iPhone Safari *Paylaş → Ana Ekrana Ekle*. It then opens full screen like an app. The
+service worker is registered only in production builds (`pnpm build && pnpm start`) and caches only
+static build files; pages and student data are never stored on the phone. Without a connection the app
+shows an offline page, and a red banner warns when the connection drops while a page is open.
 
 Android Chrome uses the built-in barcode reader. iPhone Safari uses the bundled ZXing WebAssembly
 reader (about 1 MB, served from our own server, loaded only when the scanner opens).

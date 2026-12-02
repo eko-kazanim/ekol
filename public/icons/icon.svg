@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#15803d"/>
+  <!-- A leaf with a curved stem: reuse and growth. Content stays inside the central 80% (maskable safe zone). -->
+  <path d="M368 136c-112 0-208 64-208 176 0 22 4 42 12 60 72-96 128-128 168-140-56 28-112 84-148 164 18 8 38 12 60 12 112 0 160-112 116-272z" fill="#fff"/>
+</svg>

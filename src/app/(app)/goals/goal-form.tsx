@@ -14,7 +14,7 @@ export function GoalForm({ yearStart, yearEnd }: { yearStart: string; yearEnd: s
     <form onSubmit={onSubmit} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <div className="flex flex-col gap-2">
         <Label htmlFor="scope">Kimin hedefi</Label>
-        <select id="scope" name="scope" className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm">
+        <select id="scope" name="scope" className="h-11 sm:h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm">
           <option value="STUDENT">Her öğrenci için</option>
           <option value="CLASS">Her sınıf için</option>
         </select>

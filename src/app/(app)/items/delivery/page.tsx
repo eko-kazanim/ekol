@@ -124,7 +124,7 @@ async function DeliveryContent({ searchParams }: { searchParams: PageProps<"/ite
             <Badge variant={item.status === "IN_CENTER" ? "secondary" : "destructive"}>{STATUS_LABELS[item.status]}</Badge>
           </div>
         </div>
-        <Link href={deliveryUrl({ student: studentId })} className="ml-auto text-sm underline">
+        <Link href={deliveryUrl({ student: studentId })} className="ml-auto inline-block py-2 text-sm underline">
           Ürünü değiştir
         </Link>
       </CardContent>
@@ -164,7 +164,7 @@ async function DeliveryContent({ searchParams }: { searchParams: PageProps<"/ite
             {st.firstName} {st.lastName}
           </strong>{" "}
           · {st.classCode} · {st.schoolNumber}{" "}
-          <Link href={deliveryUrl({ item: item.id })} className="text-sm underline">
+          <Link href={deliveryUrl({ item: item.id })} className="inline-block py-2 text-sm underline">
             öğrenciyi değiştir
           </Link>
         </p>

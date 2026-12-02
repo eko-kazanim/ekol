@@ -45,7 +45,7 @@ const FIELDS: Record<ProductCategory, Field[]> = {
   ],
 };
 
-const selectClass = "h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm";
+const selectClass = "h-11 sm:h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm";
 
 export function IntakeForm({ studentId }: { studentId: string }) {
   // Remount after each save: the student stays, the item fields clear (FR-IT-02).
@@ -141,6 +141,11 @@ function ItemFields({ studentId, onSaved }: { studentId: string; onSaved: (item:
         ))}
       </fieldset>
 
+      {/* For books the barcode is the fastest start: it fills the ISBN and finds the reference. */}
+      {category === "book" && (
+        <ScanButton formats={["ean_13"]} onDetect={onBookBarcode} label="Kitap barkodunu okut" title="Arka kapaktaki barkodu gösterin" />
+      )}
+
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-2 sm:col-span-2">
           <Label htmlFor="name">2. Ürün adı</Label>
@@ -162,11 +167,6 @@ function ItemFields({ studentId, onSaved }: { studentId: string; onSaved: (item:
             )}
           </div>
         ))}
-        {category === "book" && (
-          <div className="sm:col-span-2">
-            <ScanButton formats={["ean_13"]} onDetect={onBookBarcode} label="Kitap barkodunu okut" title="Arka kapaktaki barkodu gösterin" />
-          </div>
-        )}
       </div>
 
       <div className="flex flex-col gap-2">
@@ -278,7 +278,7 @@ function ItemFields({ studentId, onSaved }: { studentId: string; onSaved: (item:
       </div>
 
       <FormMessage state={state.ok ? {} : state} />
-      <Button type="submit" size="lg" disabled={pending || !hasRange} className="self-start">
+      <Button type="submit" size="lg" disabled={pending || !hasRange} className="w-full sm:w-auto sm:self-start">
         {pending ? "Kaydediliyor…" : "Kaydet"}
       </Button>
     </form>
