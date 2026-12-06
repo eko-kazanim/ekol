@@ -54,7 +54,7 @@ The MVP follows the four-week plan in the Functional Analysis (FA v2.0).
 | Phone use: installable PWA, offline page and connection banner, 44 px touch targets, card lists | ✅ Done |
 | Public display screen (school TV and class smart board) with device links and masked names | ✅ Done |
 | Reports (student report card, class, school, inventory, bonus, goals, audit) as screen, PDF and Excel; raw data export | ✅ Done |
-| Notifications | ⏳ Week 3 |
+| In-app notifications: bonus, goal thresholds, year closing, invitations (corrections and backups follow with those features) | ✅ Done |
 | Corrections, password reset, backups, hardening, deployment | ⏳ Week 4 |
 
 Screens that are not built yet open with a "coming soon" note.

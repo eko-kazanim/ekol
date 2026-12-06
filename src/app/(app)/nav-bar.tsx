@@ -3,6 +3,7 @@
 import {
   Award,
   BarChart3,
+  Bell,
   Boxes,
   Home,
   LogOut,
@@ -49,10 +50,12 @@ export function NavBar({
   allowed,
   userName,
   badges,
+  unread,
 }: {
   allowed: NavHref[];
   userName: string;
   badges: Partial<Record<NavHref, number>>;
+  unread: number;
 }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -83,6 +86,18 @@ export function NavBar({
           </nav>
           <div className="ml-auto flex items-center gap-2">
             <span className="hidden text-sm text-muted-foreground sm:inline">{userName}</span>
+            <Link
+              href="/notifications"
+              className={cn("relative rounded-md p-3 hover:bg-muted xl:p-2", isActive(pathname, "/notifications") && "bg-muted")}
+              aria-label={unread ? `Bildirimler, ${unread} okunmamış` : "Bildirimler"}
+            >
+              <Bell className="size-4" />
+              {unread > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 inline-flex min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-medium text-white">
+                  {unread > 99 ? "99+" : unread}
+                </span>
+              )}
+            </Link>
             <form action={signOutAction}>
               <button type="submit" className="rounded-md p-3 hover:bg-muted xl:p-2" aria-label="Çıkış yap">
                 <LogOut className="size-4" />

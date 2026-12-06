@@ -6,6 +6,7 @@ import { account, session, user, type UserRole } from "@/lib/auth/schema";
 import type { Db } from "@/lib/db";
 import { DomainError } from "@/lib/errors";
 import { authorize, type Actor } from "@/lib/policy";
+import { notify } from "@/modules/notifications/service";
 import { invitation } from "./schema";
 
 export const INVITATION_TTL_MS = 72 * 60 * 60 * 1000;
@@ -147,6 +148,15 @@ export async function acceptInvitation(db: Db, token: string, password: string, 
       entityType: "invitation",
       entityId: inv.id,
     });
+    // FA §5.11: the admin who sent the invitation learns it was accepted.
+    if (inv.invitedBy) {
+      await notify(tx, [inv.invitedBy], {
+        kind: "INVITATION_ACCEPTED",
+        title: `${inv.name} daveti kabul etti`,
+        link: "/admin/users",
+        eventKey: `invitation-accepted:${inv.id}`,
+      });
+    }
     return { userId };
   });
 }

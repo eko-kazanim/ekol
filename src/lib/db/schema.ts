@@ -8,6 +8,7 @@ export * from "../../modules/catalog/schema";
 export * from "../../modules/goals/schema";
 export * from "../../modules/identity/schema";
 export * from "../../modules/items/schema";
+export * from "../../modules/notifications/schema";
 export * from "../../modules/ledgers/schema";
 export * from "../../modules/school/schema";
 export * from "../../modules/screen/schema";

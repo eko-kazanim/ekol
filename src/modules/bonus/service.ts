@@ -7,6 +7,7 @@ import { authorize, can, type Actor } from "@/lib/policy";
 import { pointLedger } from "@/modules/ledgers/schema";
 import { classroom, enrollment, student } from "@/modules/school/schema";
 import { getOpenYear, getSchool } from "@/modules/school/years";
+import { notify, usersWho } from "@/modules/notifications/service";
 import { bonusRequest, bonusSetting, type BonusStatus } from "./schema";
 
 export const BONUS_STATUS_LABELS: Record<BonusStatus, string> = {
@@ -30,6 +31,11 @@ async function studentClass(db: Db, studentId: string, yearId: string) {
     .where(and(eq(enrollment.studentId, studentId), eq(enrollment.academicYearId, yearId)));
   if (!row) throw new DomainError("Öğrenci bu eğitim yılında kayıtlı değil.");
   return row;
+}
+
+async function studentName(db: Db, studentId: string) {
+  const [row] = await db.select({ first: student.firstName, last: student.lastName }).from(student).where(eq(student.id, studentId));
+  return row ? `${row.first} ${row.last}` : "Öğrenci";
 }
 
 export async function getBonusSettings(db: Db) {
@@ -80,6 +86,14 @@ export async function proposeBonus(db: Db, actor: Actor, input: NewBonus) {
     after: { studentId: row.studentId, points: row.points },
     reason,
   });
+  // FA §5.11: everyone who could decide, except the proposer, who cannot (AC-11).
+  const approvers = (await usersWho(db, { type: "bonus.approve" })).filter((id) => id !== actor.id);
+  await notify(db, approvers, {
+    kind: "BONUS_PENDING",
+    title: `Bonus onay bekliyor: ${await studentName(db, row.studentId)}, ${row.points} puan`,
+    link: "/bonus",
+    eventKey: `bonus-pending:${row.id}`,
+  });
   return row;
 }
 
@@ -125,6 +139,12 @@ export async function approveBonus(db: Db, actor: Actor, id: string) {
       at: now,
     });
     await writeAudit(tx, { actorUserId: actor.id, action: "bonus.approve", entityType: "bonus_request", entityId: id });
+    await notify(tx, [req.proposedBy], {
+      kind: "BONUS_APPROVED",
+      title: `Bonus önerin onaylandı: ${await studentName(tx, req.studentId)}, ${req.points} puan`,
+      link: "/bonus",
+      eventKey: `bonus-decided:${req.id}`,
+    });
     return req;
   });
 }
@@ -135,12 +155,18 @@ export async function rejectBonus(db: Db, actor: Actor, id: string, reason: stri
   const why = reason.trim();
   if (!why) throw new DomainError("Ret gerekçesi zorunlu.");
   await db.transaction(async (tx) => {
-    await lockPending(tx, actor, id);
+    const req = await lockPending(tx, actor, id);
     await tx
       .update(bonusRequest)
       .set({ status: "REJECTED", decidedBy: actor.id, decidedAt: new Date(), decisionReason: why })
       .where(eq(bonusRequest.id, id));
     await writeAudit(tx, { actorUserId: actor.id, action: "bonus.reject", entityType: "bonus_request", entityId: id, reason: why });
+    await notify(tx, [req.proposedBy], {
+      kind: "BONUS_REJECTED",
+      title: `Bonus önerin reddedildi: ${await studentName(tx, req.studentId)}. Gerekçe: ${why}`,
+      link: "/bonus",
+      eventKey: `bonus-decided:${req.id}`,
+    });
   });
 }
 

@@ -3,6 +3,8 @@ import { requireUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { can } from "@/lib/policy";
 import { pendingBonusCount } from "@/modules/bonus/service";
+import { unreadCount } from "@/modules/notifications/service";
+import { sweepIfDue } from "@/modules/notifications/sweep";
 import { NavBar } from "./nav-bar";
 import { NAV_ITEMS } from "./nav-items";
 
@@ -22,7 +24,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
 async function Nav() {
   const me = await requireUser();
   const allowed = NAV_ITEMS.filter((item) => item.action === null || can(me, item.action)).map((i) => i.href);
-  // Approvers see how many bonus proposals wait for them (in place of §5.11 notifications for now).
+  // A failed check must not take the menu down; it runs again on a later request.
+  await sweepIfDue(db).catch((error) => console.error("notification sweep failed", error));
+  // Approvers see how many bonus proposals wait for them.
   const badges = { "/bonus": await pendingBonusCount(db, me) };
-  return <NavBar allowed={allowed} userName={me.name} badges={badges} />;
+  return <NavBar allowed={allowed} userName={me.name} badges={badges} unread={await unreadCount(db, me)} />;
 }
