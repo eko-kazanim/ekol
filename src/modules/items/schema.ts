@@ -38,7 +38,7 @@ export const productItem = pgTable(
     bringPoints: integer().notNull(),
     takePoints: integer().notNull(),
     pointRange: jsonb().$type<PointRange>().notNull(),
-    // Optional single photo (FR-PR-04), stored outside the database by src/lib/storage.
+    // Optional single photo (FR-PR-04); the bytes are in stored_photo (src/lib/storage).
     photoKey: text(),
     status: itemStatus().notNull().default("IN_CENTER"),
     broughtByStudentId: uuid()

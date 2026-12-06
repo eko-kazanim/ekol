@@ -1,0 +1,8 @@
+# Test deployment on Netlify. Netlify detects Next.js and adds its runtime itself; pnpm comes
+# from the packageManager field in package.json. Secrets are set in the Netlify UI, never here.
+[build]
+  command = "pnpm build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "24"

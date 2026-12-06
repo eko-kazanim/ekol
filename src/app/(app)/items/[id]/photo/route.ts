@@ -18,7 +18,7 @@ export async function GET(request: Request, { params }: RouteContext<"/items/[id
   } catch {
     return new Response(null, { status: 403 });
   }
-  const photo = key ? await readPhoto(key) : null;
+  const photo = key ? await readPhoto(db, key) : null;
   if (!photo) return new Response(null, { status: 404 });
 
   return new Response(new Uint8Array(photo), {

@@ -1,6 +1,7 @@
 import sharp from "sharp";
 import { expect, test } from "vitest";
-import { readPhoto } from "@/lib/storage";
+import { deletePhoto, readPhoto, savePhoto } from "@/lib/storage";
+import { withRollback } from "@/test/db";
 import { processPhoto } from "./photo";
 
 async function phonePhoto() {
@@ -31,7 +32,11 @@ test("a file that is not an image is rejected with a user message", async () => 
   await expect(processPhoto(new TextEncoder().encode("not an image").buffer as ArrayBuffer)).rejects.toThrow(/Fotoğraf okunamadı/);
 });
 
-test("stored photos cannot be read with a crafted key (path traversal)", async () => {
-  expect(await readPhoto("../.env")).toBeNull();
-  expect(await readPhoto("../../package.json")).toBeNull();
-});
+test("AD-16 a stored photo is read back only by its key and removed with the item's change", () =>
+  withRollback(async (tx) => {
+    const key = await savePhoto(tx, Buffer.from("jpeg-bytes"));
+    expect((await readPhoto(tx, key))?.toString()).toBe("jpeg-bytes");
+    expect(await readPhoto(tx, "../.env")).toBeNull();
+    await deletePhoto(tx, key);
+    expect(await readPhoto(tx, key)).toBeNull();
+  }));

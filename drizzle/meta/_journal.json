@@ -99,6 +99,13 @@
       "when": 1796209042679,
       "tag": "0013_screens",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796562886585,
+      "tag": "0014_stored_photo",
+      "breakpoints": true
     }
   ]
 }

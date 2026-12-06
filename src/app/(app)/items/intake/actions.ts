@@ -67,11 +67,11 @@ export async function registerItemAction(_prev: IntakeState, formData: FormData)
 
   const upload = formData.get("photo");
   try {
-    // Decode and strip before the transaction; store only if the intake actually runs, so a
-    // replayed request does not leave a second file behind.
+    // Decode and strip before the transaction; the photo is stored inside it, so a replayed
+    // request does not store a second copy.
     const photo = upload instanceof File && upload.size > 0 ? await processPhoto(await upload.arrayBuffer()) : null;
     const result = await withIdempotency(db, requestId, me.id, async (tx) => {
-      const photoKey = photo ? await savePhoto(photo) : undefined;
+      const photoKey = photo ? await savePhoto(tx, photo) : undefined;
       const item = await registerItem(tx, me, { ...input, attributes, eco: ecoOverride, photoKey });
       return { ok: true, message: `${item.code} kaydedildi.`, itemId: item.id, code: item.code };
     });
@@ -93,11 +93,11 @@ export async function setPhotoAction(_prev: ActionState, formData: FormData): Pr
   if (!input.success || !(upload instanceof File) || upload.size === 0) return { error: "Bir fotoğraf seçin." };
   try {
     const photo = await processPhoto(await upload.arrayBuffer());
-    const result = await withIdempotency(db, input.data.requestId, me.id, async (tx) => {
-      const replaced = await setItemPhoto(tx, me, input.data.id, await savePhoto(photo));
-      return { ok: true, replaced };
+    await withIdempotency(db, input.data.requestId, me.id, async (tx) => {
+      const replaced = await setItemPhoto(tx, me, input.data.id, await savePhoto(tx, photo));
+      if (replaced) await deletePhoto(tx, replaced);
+      return { ok: true };
     });
-    if (result.replaced) await deletePhoto(result.replaced);
     refresh();
     return { ok: true, message: "Fotoğraf kaydedildi." };
   } catch (error) {

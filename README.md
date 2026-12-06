@@ -300,7 +300,6 @@ Copy `.env.example` to `.env`. Never commit `.env`.
 | `BETTER_AUTH_URL` | Public base URL of the app; also used in invitation links |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | Outgoing mail (Mailpit in development) |
 | `MAIL_FROM` | Sender of invitation emails |
-| `STORAGE_DIR` | Folder for uploaded photos; a persistent volume in production |
 | `TRUSTED_ORIGINS` | Extra sign-in origins, comma-separated (phone testing only; empty in production) |
 
 ---
