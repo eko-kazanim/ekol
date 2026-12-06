@@ -1,23 +1,7 @@
-import path from "node:path";
-import { Document, Font, Image, Page, renderToBuffer, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { Document, Image, Page, renderToBuffer, StyleSheet, Text, View } from "@react-pdf/renderer";
 import QRCode from "qrcode";
+import { PDF_FONT } from "@/lib/pdf-fonts";
 import type { ProductCategory } from "@/modules/catalog/schema";
-
-// AD-14: labels are rendered on the server with an embedded font so ğ, ş, İ print the same everywhere.
-// Noto Sans (OFL, see assets/fonts/OFL.txt) comes as Latin and Latin Extended (Turkish letters) files;
-// react-pdf falls back from the first family to the second per glyph. The files live in the repo and
-// are traced into the production build by next.config.ts (outputFileTracingIncludes).
-const fontDir = path.join(process.cwd(), "assets/fonts");
-for (const [family, subset] of [["NotoLatin", "latin"], ["NotoLatinExt", "latin-ext"]] as const) {
-  Font.register({
-    family,
-    fonts: [
-      { src: path.join(fontDir, `noto-sans-${subset}-400-normal.woff`), fontWeight: 400 },
-      { src: path.join(fontDir, `noto-sans-${subset}-700-normal.woff`), fontWeight: 700 },
-    ],
-  });
-}
-Font.registerHyphenationCallback((word) => [word]);
 
 const MM = 2.8346;
 
@@ -48,7 +32,7 @@ export type LabelItem = {
 const amount = (v: string) => Number(v).toLocaleString("tr-TR", { maximumFractionDigits: 2 });
 
 const s = StyleSheet.create({
-  label: { fontFamily: ["NotoLatin", "NotoLatinExt"], padding: 2.5 * MM, flexDirection: "column", gap: 1 * MM },
+  label: { fontFamily: PDF_FONT, padding: 2.5 * MM, flexDirection: "column", gap: 1 * MM },
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   brand: { fontSize: 6, fontWeight: 700 },
   chip: { fontSize: 6, color: "white", paddingHorizontal: 3, paddingVertical: 1, borderRadius: 2 },

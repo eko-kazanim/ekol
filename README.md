@@ -53,7 +53,8 @@ The MVP follows the four-week plan in the Functional Analysis (FA v2.0).
 | Goals with 75% threshold lists, yearly student and class rankings (1, 1, 2 on ties) | ✅ Done |
 | Phone use: installable PWA, offline page and connection banner, 44 px touch targets, card lists | ✅ Done |
 | Public display screen (school TV and class smart board) with device links and masked names | ✅ Done |
-| Reports, notifications | ⏳ Week 3 |
+| Reports (student report card, class, school, inventory, bonus, goals, audit) as screen, PDF and Excel; raw data export | ✅ Done |
+| Notifications | ⏳ Week 3 |
 | Corrections, password reset, backups, hardening, deployment | ⏳ Week 4 |
 
 Screens that are not built yet open with a "coming soon" note.
@@ -222,6 +223,13 @@ masked names (initials such as "Ay. Yı." by default, or the "EKO630K" number fo
 there if its link is lost. Everyday equivalents (e.g. "≈ 120 km by car") appear only after the school
 enters a factor and its source for each measure; the app never invents them.
 
+### 12. Reports
+
+**Raporlar** (admins, OAB and teachers) lists seven reports. Pick filters, press **Göster**, then
+download **PDF** or **Excel**. For a student's cumulative report card choose **Tüm yıllar** in the
+student report. The **Denetim raporu** and **Ham veri dışa aktarma** (one Excel sheet per table for a
+year) are for school and system admins only. Every download is written to the audit log.
+
 ---
 
 ## Roles
@@ -340,6 +348,7 @@ src/
   app/
     (app)/            screens behind sign-in, with the shared menu
       admin/          users, years, catalog, point ranges
+      reports/        report screens and PDF / Excel downloads
       items/          intake, inventory, label PDF, photos
       students/       list, Excel import, QR cards
     login/, invite/   public pages
@@ -350,6 +359,7 @@ src/
     catalog/          environmental catalog, point ranges, reference matching
     items/            item records, intake, drop, labels, photos
     ledgers/          point and eco ledgers (append-only)
+    reports/          report definitions, PDF and Excel exporters, raw data export
   lib/
     policy/           the only place for authorization decisions
     auth/             Better Auth setup and session helpers
@@ -359,7 +369,7 @@ src/
   test/               test helpers
 drizzle/              SQL migrations (generated + hand-written triggers and seeds)
 scripts/              invite-admin, copy-zxing-wasm
-assets/fonts/         Noto Sans for label PDFs (OFL license)
+assets/fonts/         Noto Sans for label and report PDFs (OFL license)
 ```
 
 ---

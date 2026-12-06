@@ -28,6 +28,9 @@ export type Action =
   | { type: "goal.manage" }
   // Public screen devices, name display mode and everyday equivalents.
   | { type: "screen.manage" }
+  // The audit report and the raw data export carry the most sensitive data (FA §8.1, §9.4).
+  | { type: "report.audit" }
+  | { type: "data.export" }
   | { type: "report.view" };
 
 const ADMINS: UserRole[] = ["SYSTEM_ADMIN", "SCHOOL_ADMIN"];
@@ -48,6 +51,8 @@ export function can(actor: Actor, action: Action): boolean {
     case "class.manage":
     case "goal.manage":
     case "screen.manage":
+    case "report.audit":
+    case "data.export":
       return ADMINS.includes(actor.role);
     case "bonus.propose":
       if (actor.role === "TEACHER") return action.classTeacherUserId === actor.id;
