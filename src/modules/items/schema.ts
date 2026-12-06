@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, index, integer, jsonb, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, index, integer, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { user } from "../../lib/auth/schema";
 import { ecoNumeric, productCategory } from "../catalog/schema";
 import { academicYear, classroom, school, student } from "../school/schema";
@@ -44,6 +44,8 @@ export const productItem = pgTable(
     broughtByStudentId: uuid()
       .notNull()
       .references(() => student.id),
+    // Set on delivery; a correction may change it or clear it (undoing the delivery).
+    receivedByStudentId: uuid().references(() => student.id),
     createdBy: text()
       .notNull()
       .references(() => user.id),
@@ -110,5 +112,53 @@ export const quotaException = pgTable(
     index("quota_exception_unused")
       .on(t.studentId, t.category)
       .where(sql`${t.usedAt} IS NULL`),
+  ],
+);
+
+// FA §6.1: the item fields a correction may change; also the snapshot a request is checked against.
+export type ItemState = {
+  name: string;
+  attributes: Record<string, string>;
+  broughtByStudentId: string;
+  receivedByStudentId: string | null;
+  bringPoints: number;
+  takePoints: number;
+  co2Kg: string;
+  waterLiter: string;
+  energyKwh: string;
+  wasteKg: string;
+  status: ItemStatus;
+};
+
+export const correctionStatus = pgEnum("correction_status", ["PENDING", "APPROVED", "REJECTED"]);
+export type CorrectionStatus = (typeof correctionStatus.enumValues)[number];
+
+// A correction that waits for a manager (after delivery, or by someone other than the creator).
+export const correctionRequest = pgTable(
+  "correction_request",
+  {
+    id: uuid().primaryKey().default(sql`uuidv7()`),
+    itemId: uuid()
+      .notNull()
+      .references(() => productItem.id),
+    // The item as it was when asked; approval is refused if it has changed since.
+    before: jsonb().$type<ItemState>().notNull(),
+    after: jsonb().$type<ItemState>().notNull(),
+    reason: text().notNull(),
+    status: correctionStatus().notNull().default("PENDING"),
+    requestedBy: text()
+      .notNull()
+      .references(() => user.id),
+    requestedAt: timestamp(tz).notNull().defaultNow(),
+    decidedBy: text().references(() => user.id),
+    decidedAt: timestamp(tz),
+    decisionReason: text(),
+  },
+  (t) => [
+    uniqueIndex("correction_one_pending_per_item")
+      .on(t.itemId)
+      .where(sql`${t.status} = 'PENDING'`),
+    check("correction_decider_not_requester", sql`${t.decidedBy} IS NULL OR ${t.decidedBy} <> ${t.requestedBy}`),
+    index().on(t.status, t.requestedAt),
   ],
 );

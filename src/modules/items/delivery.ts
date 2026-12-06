@@ -150,7 +150,7 @@ export async function deliverItem(db: Db, actor: Actor, input: Delivery, now = n
 
     const [updated] = await tx
       .update(productItem)
-      .set({ status: "DELIVERED" })
+      .set({ status: "DELIVERED", receivedByStudentId: st.id })
       .where(and(eq(productItem.id, item.id), eq(productItem.status, "IN_CENTER")))
       .returning({ id: productItem.id });
     if (!updated) throw new DomainError("Ürün az önce başka bir işlemle merkezden çıktı.");
@@ -233,6 +233,8 @@ export async function listRecipients(db: Db, actor: Actor, itemIds: string[]) {
     .select({ itemId: itemEvent.itemId, at: itemEvent.at, firstName: student.firstName, lastName: student.lastName })
     .from(itemEvent)
     .innerJoin(student, eq(student.id, itemEvent.studentId))
-    .where(and(eq(itemEvent.type, "DELIVER"), inArray(itemEvent.itemId, itemIds)));
+    .where(and(eq(itemEvent.type, "DELIVER"), inArray(itemEvent.itemId, itemIds)))
+    // An undone delivery can be followed by a new one; ordered so the latest wins in the map.
+    .orderBy(itemEvent.at);
   return new Map(rows.map((r) => [r.itemId, { name: `${r.firstName} ${r.lastName}`, at: r.at }]));
 }

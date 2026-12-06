@@ -15,6 +15,11 @@ export type Action =
   | { type: "catalog.manage" }
   // Item intake, delivery and inventory; parents and teachers share these rights (FA §3.1).
   | { type: "item.work" }
+  // FA §6.1: correcting an item directly. The staff member who created it may do so while it is
+  // still in the centre; after that, and for anyone else, a manager's approval is needed.
+  | { type: "item.correct"; createdBy: string; inCenter: boolean }
+  // Deciding on correction requests and correcting any item directly (OAB: "düzeltme/onay").
+  | { type: "correction.approve" }
   // FR-DL-05: single-use exception to a weekly take quota.
   | { type: "quota.exception" }
   | { type: "bonus.view" }
@@ -58,7 +63,11 @@ export function can(actor: Actor, action: Action): boolean {
       if (actor.role === "TEACHER") return action.classTeacherUserId === actor.id;
       return BONUS_APPROVERS.includes(actor.role);
     case "bonus.approve":
+    case "correction.approve":
       return BONUS_APPROVERS.includes(actor.role);
+    case "item.correct":
+      if (BONUS_APPROVERS.includes(actor.role)) return true;
+      return ALL_STAFF.includes(actor.role) && action.inCenter && action.createdBy === actor.id;
     case "user.invite":
       return actor.role === "SYSTEM_ADMIN" || (actor.role === "SCHOOL_ADMIN" && action.role !== "SYSTEM_ADMIN");
     case "user.disable":

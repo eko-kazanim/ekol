@@ -1,0 +1,29 @@
+"use client";
+
+import { useRef } from "react";
+import { Button } from "@/components/ui/button";
+import { useIdempotentAction } from "@/components/use-idempotent-action";
+import { rejectCorrectionAction } from "./actions";
+
+export function RejectButton({ id }: { id: string }) {
+  const [state, onSubmit, pending] = useIdempotentAction(rejectCorrectionAction);
+  const reason = useRef<HTMLInputElement>(null);
+  return (
+    <form
+      onSubmit={(event) => {
+        const answer = window.prompt("Ret gerekçesi:");
+        if (!answer?.trim()) return event.preventDefault();
+        reason.current!.value = answer;
+        onSubmit(event);
+      }}
+      className="inline-flex flex-col items-end gap-1"
+    >
+      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="reason" ref={reason} />
+      <Button type="submit" size="sm" variant="destructive" disabled={pending}>
+        Reddet
+      </Button>
+      {state.error && <span className="text-xs text-destructive">{state.error}</span>}
+    </form>
+  );
+}

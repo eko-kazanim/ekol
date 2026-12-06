@@ -78,6 +78,9 @@ async function ItemsContent({ searchParams }: { searchParams: PageProps<"/items"
             {VIEWS[v].label}
           </Link>
         ))}
+        <Link href="/items/corrections" className="rounded-md border px-3 py-1.5 text-sm">
+          Düzeltme talepleri
+        </Link>
       </div>
 
       <form className="flex flex-wrap items-end gap-2">
@@ -135,7 +138,9 @@ async function ItemsContent({ searchParams }: { searchParams: PageProps<"/items"
                 {items.map((i) => (
                   <li key={i.id} className="flex flex-col gap-2 py-3">
                     <div className="flex items-start justify-between gap-2">
-                      <span className="font-medium">{i.name}</span>
+                      <Link href={`/items/${i.id}`} className="font-medium underline">
+                        {i.name}
+                      </Link>
                       <span className="font-mono text-xs text-muted-foreground">{i.code}</span>
                     </div>
                     <div className="text-xs text-muted-foreground">
@@ -162,7 +167,11 @@ async function ItemsContent({ searchParams }: { searchParams: PageProps<"/items"
                     {items.map((i) => (
                       <TableRow key={i.id}>
                         <TableCell className="font-mono text-xs">{i.code}</TableCell>
-                        <TableCell>{i.name}</TableCell>
+                        <TableCell>
+                          <Link href={`/items/${i.id}`} className="underline">
+                            {i.name}
+                          </Link>
+                        </TableCell>
                         <TableCell>{CATEGORY_LABELS[i.category]}</TableCell>
                         <TableCell>
                           <ItemStatus item={i} recipient={recipients.get(i.id)} />

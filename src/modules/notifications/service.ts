@@ -12,7 +12,10 @@ export type NotificationKind =
   | "GOAL_ACHIEVED"
   | "YEAR_CLOSING"
   | "INVITATION_ACCEPTED"
-  | "INVITATION_EXPIRED";
+  | "INVITATION_EXPIRED"
+  | "CORRECTION_PENDING"
+  | "CORRECTION_APPROVED"
+  | "CORRECTION_REJECTED";
 
 export type NewNotification = { kind: NotificationKind; title: string; link?: string; eventKey: string };
 
