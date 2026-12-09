@@ -19,8 +19,9 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { GuidedTour } from "@/components/guided-tour";
 import { cn } from "@/lib/utils";
-import { signOutAction } from "./actions";
+import { markTourSeenAction, signOutAction } from "./actions";
 import { NAV_ITEMS, type NavHref } from "./nav-items";
 
 const ICONS: Record<NavHref, LucideIcon> = {
@@ -51,11 +52,13 @@ export function NavBar({
   userName,
   badges,
   unread,
+  seenTours,
 }: {
   allowed: NavHref[];
   userName: string;
   badges: Partial<Record<NavHref, number>>;
   unread: number;
+  seenTours: string[];
 }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -69,7 +72,7 @@ export function NavBar({
           <Link href="/" className="font-semibold whitespace-nowrap">
             Eko-Kazanım
           </Link>
-          <nav className="hidden flex-1 items-center gap-1 overflow-x-auto xl:flex">
+          <nav className="hidden flex-1 items-center gap-1 xl:flex">
             {items.map((item) => (
               <Link
                 key={item.href}
@@ -85,9 +88,12 @@ export function NavBar({
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2">
-            <span className="hidden text-sm text-muted-foreground sm:inline">{userName}</span>
+            {/* On wide screens the full menu needs the room; the name moves to the sign-out tooltip. */}
+            <span className="hidden text-sm text-muted-foreground sm:inline xl:hidden">{userName}</span>
+            <GuidedTour seen={seenTours} onSeen={(key) => void markTourSeenAction(key)} />
             <Link
               href="/notifications"
+              data-tour="bell"
               className={cn("relative rounded-md p-3 hover:bg-muted xl:p-2", isActive(pathname, "/notifications") && "bg-muted")}
               aria-label={unread ? `Bildirimler, ${unread} okunmamış` : "Bildirimler"}
             >
@@ -99,7 +105,12 @@ export function NavBar({
               )}
             </Link>
             <form action={signOutAction}>
-              <button type="submit" className="rounded-md p-3 hover:bg-muted xl:p-2" aria-label="Çıkış yap">
+              <button
+                type="submit"
+                className="rounded-md p-3 hover:bg-muted xl:p-2"
+                aria-label="Çıkış yap"
+                title={`Çıkış yap · ${userName}`}
+              >
                 <LogOut className="size-4" />
               </button>
             </form>

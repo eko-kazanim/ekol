@@ -56,6 +56,7 @@ The MVP follows the four-week plan in the Functional Analysis (FA v2.0).
 | Reports (student report card, class, school, inventory, bonus, goals, audit) as screen, PDF and Excel; raw data export | ✅ Done |
 | In-app notifications: bonus, goal thresholds, year closing, invitations, correction requests | ✅ Done |
 | Item corrections (FA §6.1, AC-14): direct by the creator while in the centre, otherwise a manager-approved request; delta rows in the ledgers, undo delivery or drop | ✅ Done |
+| Guided tours: a short highlighted walkthrough per screen on the first visit, replayable from the ? button | ✅ Done |
 | Password reset, backups, hardening, deployment | ⏳ Week 4 |
 
 Screens that are not built yet open with a "coming soon" note.

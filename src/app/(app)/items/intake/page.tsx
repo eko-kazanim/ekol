@@ -53,7 +53,7 @@ async function StudentPicker({ me, yearId, q }: { me: CurrentUser; yearId: strin
   const results = q ? await listStudents(db, me, { yearId, q }) : [];
 
   return (
-    <Card>
+    <Card data-tour="intake-student">
       <CardHeader>
         <CardTitle>Öğrenciyi seçin</CardTitle>
       </CardHeader>
@@ -125,7 +125,7 @@ async function StudentDesk({ me, student }: { me: CurrentUser; student: DeskStud
         </CardContent>
       </Card>
       {todays.length > 0 && (
-        <Card>
+        <Card data-tour="intake-today">
           <CardHeader>
             <CardTitle>Bugün girilenler ({todays.length})</CardTitle>
           </CardHeader>

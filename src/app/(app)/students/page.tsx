@@ -43,7 +43,7 @@ async function StudentsContent({ searchParams }: { searchParams: PageProps<"/stu
       <p className="text-muted-foreground">
         {year.name} için henüz öğrenci aktarılmadı.{" "}
         {can(me, { type: "student.import" }) && (
-          <Link href="/students/import" className="underline">
+          <Link href="/students/import" data-tour="students-import" className="underline">
             Excel ile içe aktar
           </Link>
         )}
@@ -53,7 +53,7 @@ async function StudentsContent({ searchParams }: { searchParams: PageProps<"/stu
 
   return (
     <>
-      <form className="flex flex-wrap items-end gap-2">
+      <form data-tour="students-filter" className="flex flex-wrap items-end gap-2">
         <select
           name="classroom"
           defaultValue={classroomId ?? ""}
@@ -72,13 +72,13 @@ async function StudentsContent({ searchParams }: { searchParams: PageProps<"/stu
           Ara
         </Button>
         {classroomId && (
-          <Link href={`/students/cards?classroom=${classroomId}`} className="ml-auto text-sm underline">
+          <Link href={`/students/cards?classroom=${classroomId}`} data-tour="students-cards" className="ml-auto text-sm underline">
             Bu sınıfın QR kartlarını yazdır
           </Link>
         )}
       </form>
 
-      <Card>
+      <Card data-tour="students-list">
         <CardContent>
           {students.length === 0 ? (
             <p className="text-sm text-muted-foreground">Eşleşen öğrenci yok.</p>

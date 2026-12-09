@@ -31,7 +31,7 @@ async function ImportContent() {
         <CardDescription>
           Dosya önce kontrol edilir ve önizlenir; onaylamadan hiçbir kayıt değişmez. Sütunlar: school_number,
           first_name, last_name, class_code, teacher_name, active (boşsa aktif).{" "}
-          <a href="/students/import/template" download className="underline">
+          <a href="/students/import/template" download data-tour="import-template" className="underline">
             Boş şablonu indir
           </a>
         </CardDescription>

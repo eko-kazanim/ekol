@@ -68,7 +68,7 @@ async function ItemsContent({ searchParams }: { searchParams: PageProps<"/items"
 
   return (
     <>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2" data-tour="items-views">
         {(Object.keys(VIEWS) as View[]).map((v) => (
           <Link
             key={v}
@@ -83,7 +83,7 @@ async function ItemsContent({ searchParams }: { searchParams: PageProps<"/items"
         </Link>
       </div>
 
-      <form className="flex flex-wrap items-end gap-2">
+      <form data-tour="items-search" className="flex flex-wrap items-end gap-2">
         <input type="hidden" name="view" value={view} />
         <select
           name="category"
@@ -127,7 +127,7 @@ async function ItemsContent({ searchParams }: { searchParams: PageProps<"/items"
         </Card>
       )}
 
-      <Card>
+      <Card data-tour="items-list">
         <CardContent>
           {items.length === 0 ? (
             <p className="text-sm text-muted-foreground">Ürün yok.</p>

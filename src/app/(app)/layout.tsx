@@ -5,6 +5,7 @@ import { can } from "@/lib/policy";
 import { pendingBonusCount } from "@/modules/bonus/service";
 import { pendingCorrectionCount } from "@/modules/items/corrections";
 import { unreadCount } from "@/modules/notifications/service";
+import { seenTours } from "@/modules/tour/service";
 import { sweepIfDue } from "@/modules/notifications/sweep";
 import { NavBar } from "./nav-bar";
 import { NAV_ITEMS } from "./nav-items";
@@ -29,5 +30,13 @@ async function Nav() {
   await sweepIfDue(db).catch((error) => console.error("notification sweep failed", error));
   // Approvers see how many bonus proposals and correction requests wait for them.
   const badges = { "/bonus": await pendingBonusCount(db, me), "/items": await pendingCorrectionCount(db, me) };
-  return <NavBar allowed={allowed} userName={me.name} badges={badges} unread={await unreadCount(db, me)} />;
+  return (
+    <NavBar
+      allowed={allowed}
+      userName={me.name}
+      badges={badges}
+      unread={await unreadCount(db, me)}
+      seenTours={await seenTours(db, me)}
+    />
+  );
 }

@@ -29,7 +29,7 @@ async function ReportsContent() {
 
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div data-tour="reports-list" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {reports.map((r) => (
           <Link key={r.key} href={`/reports/${r.key}`} className="rounded-xl focus-visible:ring-2 focus-visible:ring-ring">
             <Card className="h-full transition-colors hover:bg-muted/50">
@@ -42,7 +42,7 @@ async function ReportsContent() {
         ))}
       </div>
       {exporter && years.length > 0 && (
-        <Card>
+        <Card data-tour="reports-export">
           <CardHeader>
             <CardTitle>Ham veri dışa aktarma</CardTitle>
             <CardDescription>

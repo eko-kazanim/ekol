@@ -12,3 +12,4 @@ export * from "../../modules/notifications/schema";
 export * from "../../modules/ledgers/schema";
 export * from "../../modules/school/schema";
 export * from "../../modules/screen/schema";
+export * from "../../modules/tour/schema";

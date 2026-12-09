@@ -36,7 +36,7 @@ async function HomeContent() {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {tiles.map((item) => (
           <Link key={item.href} href={item.href}>
-            <Card className="transition-colors hover:bg-muted/50">
+            <Card data-tour={`tile-${item.href}`} className="transition-colors hover:bg-muted/50">
               <CardHeader>
                 <CardTitle>{item.label}</CardTitle>
               </CardHeader>

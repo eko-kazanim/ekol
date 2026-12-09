@@ -74,7 +74,7 @@ async function ItemContent({ params }: { params: PageProps<"/items/[id]">["param
         </CardContent>
       </Card>
 
-      <Card>
+      <Card data-tour="item-history">
         <CardHeader>
           <CardTitle>Geçmiş</CardTitle>
         </CardHeader>
@@ -91,7 +91,7 @@ async function ItemContent({ params }: { params: PageProps<"/items/[id]">["param
         </CardContent>
       </Card>
 
-      <Card>
+      <Card data-tour="item-correction">
         <CardHeader>
           <CardTitle>Düzeltme</CardTitle>
         </CardHeader>

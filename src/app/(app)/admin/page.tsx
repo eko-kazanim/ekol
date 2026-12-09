@@ -35,7 +35,7 @@ async function AdminContent() {
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {SECTIONS.map((s) => (
         <Link key={s.href} href={s.href}>
-          <Card className="h-full transition-colors hover:bg-muted/50">
+          <Card data-tour={`admin-${s.href}`} className="h-full transition-colors hover:bg-muted/50">
             <CardHeader>
               <CardTitle>{s.title}</CardTitle>
               <CardDescription>{s.description}</CardDescription>

@@ -216,7 +216,7 @@ async function StudentStep({ me, yearId, itemId, q }: { me: CurrentUser; yearId:
 
 function Step({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Card>
+    <Card data-tour="delivery-step">
       <CardHeader>
         <CardTitle>{title}</CardTitle>
       </CardHeader>

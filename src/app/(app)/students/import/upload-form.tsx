@@ -10,7 +10,7 @@ export function UploadForm() {
   const [state, onSubmit, pending] = useIdempotentAction(uploadAction);
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-3">
+    <form onSubmit={onSubmit} data-tour="import-upload" className="flex flex-col gap-3">
       <Input
         name="file"
         type="file"

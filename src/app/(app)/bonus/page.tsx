@@ -56,7 +56,7 @@ async function BonusContent({ searchParams }: { searchParams: PageProps<"/bonus"
       <Proposal me={me} yearId={year.id} q={one(params.q)} studentId={one(params.student)} />
 
       {approver && (
-        <Card>
+        <Card data-tour="bonus-pending">
           <CardHeader>
             <CardTitle>Onay bekleyenler ({pending.length})</CardTitle>
           </CardHeader>
@@ -100,7 +100,7 @@ async function BonusContent({ searchParams }: { searchParams: PageProps<"/bonus"
         </Card>
       )}
 
-      <Card>
+      <Card data-tour="bonus-recent">
         <CardHeader>
           <CardTitle>{approver ? "Son öneriler" : "Önerilerim"}</CardTitle>
         </CardHeader>
@@ -166,7 +166,7 @@ async function Proposal({ me, yearId, q, studentId }: { me: CurrentUser; yearId:
   if (selected && inScope(selected.classroomId)) {
     const settings = await getBonusSettings(db);
     return (
-      <Card>
+      <Card data-tour="bonus-propose">
         <CardHeader>
           <CardTitle>
             Bonus öner: {selected.firstName} {selected.lastName} · {selected.classCode}
@@ -184,7 +184,7 @@ async function Proposal({ me, yearId, q, studentId }: { me: CurrentUser; yearId:
 
   const results = q && !cardCode ? (await listStudents(db, me, { yearId, q })).filter((s) => inScope(s.classroomId)) : [];
   return (
-    <Card>
+    <Card data-tour="bonus-propose">
       <CardHeader>
         <CardTitle>Bonus öner</CardTitle>
       </CardHeader>

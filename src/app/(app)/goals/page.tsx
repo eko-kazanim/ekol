@@ -57,7 +57,7 @@ async function GoalsContent({ searchParams }: { searchParams: PageProps<"/goals"
 
   return (
     <>
-      <div className="flex gap-2">
+      <div data-tour="goals-views" className="flex gap-2">
         {(
           [
             ["goals", "Hedefler"],
@@ -88,7 +88,7 @@ async function Goals({ me, yearId, yearStart, yearEnd }: { me: CurrentUser; year
   return (
     <>
       {manager && (
-        <Card>
+        <Card data-tour="goals-new">
           <CardHeader>
             <CardTitle>Yeni hedef</CardTitle>
             <CardDescription>
@@ -186,7 +186,7 @@ async function Ranking({ me, yearId, q }: { me: CurrentUser; yearId: string; q?:
 
   return (
     <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
-      <Card>
+      <Card data-tour="goals-ranking">
         <CardHeader>
           <CardTitle>Öğrenci sıralaması</CardTitle>
           <CardDescription>Eşit puanlılar aynı sırayı paylaşır; sonraki sıra atlanmaz (1, 1, 2).</CardDescription>
