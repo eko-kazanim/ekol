@@ -12,6 +12,7 @@
     "test": "vitest run",
     "services:up": "docker compose up -d --wait",
     "admin:invite": "node --env-file=.env scripts/invite-admin.mjs",
+    "seed:demo": "tsx --env-file=.env scripts/seed-demo.ts",
     "postinstall": "node scripts/copy-zxing-wasm.mjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate"
@@ -49,6 +50,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.1.2"
   },
